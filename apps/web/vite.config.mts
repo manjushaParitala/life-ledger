@@ -10,7 +10,7 @@ export default defineConfig(() => ({
     port: 4200,
     host: 'localhost',
     // Forward API calls to NestJS in dev, so the browser sees one origin (no CORS).
-    proxy: { '/api': 'http://localhost:3000' },
+    proxy: { '/api': 'http://localhost:3333' },
   },
   preview: {
     port: 4300,

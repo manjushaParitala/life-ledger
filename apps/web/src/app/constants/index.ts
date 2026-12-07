@@ -36,12 +36,12 @@ export const NOTES_TEXT = {
   dialogEdit: 'Edit note',
   fieldTitle: 'Title',
   fieldContent: 'Write something...',
-  fieldColor: 'Colour',
   fieldReminder: 'Remind me',
-  fieldSticker: 'Sticker',
-  stickerAuto: 'Surprise me: Ledgie picks a random sticker',
-  stickerAutoShort: 'Surprise me',
+  fieldColor: 'Colour',
   pin: 'Pin note',
+  pinShort: 'Pin',
+  pinned: 'Pinned',
+  clearReminder: 'Clear reminder',
   unpin: 'Unpin note',
   delete: 'Delete note',
   cancel: 'Cancel',
@@ -52,3 +52,5 @@ export const NOTES_TEXT = {
   loadFailedMessage: 'Check that the API is running, then try again.',
   retry: 'Try again',
 };
+export * from './pages';
+export * from './expenses';

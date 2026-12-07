@@ -32,9 +32,13 @@ export class CreateNoteDto implements NoteInput {
   @MaxLength(NOTE_CONTENT_MAX)
   content!: string;
 
-  @ApiProperty({ enum: NOTE_COLORS, example: 'lavender' })
+  @ApiPropertyOptional({
+    enum: NOTE_COLORS,
+    description: 'Omitted = random pick',
+  })
+  @IsOptional()
   @IsIn(NOTE_COLORS)
-  color!: NoteColor;
+  color?: NoteColor;
 
   @ApiProperty({ example: false })
   @IsBoolean()

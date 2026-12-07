@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@mui/material';
 import AddRounded from '@mui/icons-material/AddRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
-import { Doodles, EmptyState } from '@life-ledger/ui';
+import { EmptyState } from '@life-ledger/ui';
 import type { Note, NoteInput } from '@life-ledger/shared-types';
 import { NOTES_TEXT } from '../../constants';
 import { useNotes } from '../../hooks/useNotes';
@@ -64,9 +64,14 @@ export function Notes() {
   );
   const ready = !isLoading && !isError;
 
-  const handleSave = async (input: NoteInput) => {
+  const handleSave = async (input: Partial<NoteInput>) => {
     if (editor.note) return update(editor.note.id, input);
-    const created = await create(input);
+    const created = await create({
+      title: '',
+      content: '',
+      pinned: false,
+      ...input,
+    });
     setFreshId(created.id);
     window.setTimeout(
       () => setFreshId((id) => (id === created.id ? null : id)),
@@ -78,7 +83,6 @@ export function Notes() {
   return (
     <Page>
       <Header>
-        <Doodles />
         <div>
           <Heading variant="h1">{NOTES_TEXT.title}</Heading>
           <Subtitle>{NOTES_TEXT.subtitle}</Subtitle>

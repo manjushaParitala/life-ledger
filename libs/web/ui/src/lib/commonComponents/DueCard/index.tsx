@@ -14,6 +14,8 @@ export interface DueCardProps {
   amount?: number;
   /** Stagger the entrance animation when rendering a list. */
   index?: number;
+  /** Days ahead that count as \"soon\" (default 3). */
+  soonWindowDays?: number;
 }
 
 export function DueCard({
@@ -22,8 +24,9 @@ export function DueCard({
   due,
   amount,
   index = 0,
+  soonWindowDays,
 }: Readonly<DueCardProps>) {
-  const info = getDueInfo(due);
+  const info = getDueInfo(due, new Date(), soonWindowDays);
   const meta = [
     formatDate(due),
     amount === undefined ? null : formatCurrency(amount),

@@ -1,25 +1,44 @@
+import type { ReactElement } from 'react';
 import { Route, Routes } from 'react-router-dom';
+import { differenceInCalendarDays } from 'date-fns';
 import { AppShell } from './layout/AppShell';
 import { Dashboard } from './pages/Dashboard';
-import { ComingSoon } from './pages/ComingSoon';
+import { Bills } from './pages/Bills';
+import { Expenses } from './pages/Expenses';
+import { Documents } from './pages/Documents';
+import { Vehicles } from './pages/Vehicles';
+import { Health } from './pages/Health';
+import { Tasks } from './pages/Tasks';
 import { Notes } from './pages/Notes';
-import { COMING_SOON_TEXT, NAV_ITEMS, ROUTES } from './constants';
-import { getMockDueItems } from './mock-data/dueItems';
+import { ComingSoon } from './pages/ComingSoon';
+import { COMING_SOON_TEXT, ROUTES } from './constants';
+import { getDueSoon } from './mock-data/dueSoon';
+
+const PAGES: Record<string, ReactElement> = {
+  [ROUTES.home]: <Dashboard />,
+  [ROUTES.bills]: <Bills />,
+  [ROUTES.expenses]: <Expenses />,
+  [ROUTES.documents]: <Documents />,
+  [ROUTES.vehicles]: <Vehicles />,
+  [ROUTES.health]: <Health />,
+  [ROUTES.tasks]: <Tasks />,
+  [ROUTES.notes]: <Notes />,
+};
+
+/** Bell count: anything overdue or due within 3 days. */
+const BELL_WINDOW_DAYS = 3;
 
 export function App() {
+  const today = new Date();
+  const bellCount = getDueSoon(today).filter(
+    (i) => differenceInCalendarDays(i.due, today) <= BELL_WINDOW_DAYS,
+  ).length;
+
   return (
-    <AppShell notificationCount={getMockDueItems().length}>
+    <AppShell notificationCount={bellCount}>
       <Routes>
-        <Route path={ROUTES.home} element={<Dashboard />} />
-        <Route path={ROUTES.notes} element={<Notes />} />
-        {NAV_ITEMS.filter(
-          (n) => n.path !== ROUTES.home && n.path !== ROUTES.notes,
-        ).map((n) => (
-          <Route
-            key={n.path}
-            path={n.path}
-            element={<ComingSoon title={n.label} />}
-          />
+        {Object.entries(PAGES).map(([path, element]) => (
+          <Route key={path} path={path} element={element} />
         ))}
         <Route
           path="*"

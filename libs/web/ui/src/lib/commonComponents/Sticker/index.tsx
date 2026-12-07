@@ -6,7 +6,6 @@ import {
   StickerSvg,
   SunRays,
   TwinkleStar,
-  Wing,
   type StickerKind,
 } from './styles';
 
@@ -19,12 +18,11 @@ export const STICKER_KINDS: StickerKind[] = [
   'flower',
   'sun',
   'moon',
-  'angel',
 ];
 
 export interface StickerProps {
   kind: StickerKind;
-  /** Pastel token for the main fill (sun, moon and angel use fixed colours). */
+  /** Pastel token for the main fill (sun and moon use fixed colours). */
   color: PastelColor;
   size?: number;
   /** Offset the idle animation so neighbouring stickers don't move in sync. */
@@ -163,23 +161,21 @@ export function Sticker({
     ),
     sun: (
       <>
+        {/* Chunky rounded rays that touch the face, so it reads as one shape */}
         <SunRays>
           {SUN_RAY_ANGLES.map((deg) => (
-            <rect
+            <path
               key={deg}
-              x="18.5"
-              y="1"
-              width="3"
-              height="7"
-              rx="1.5"
-              fill={pastel.butter}
+              d="M20 1.5c1.4 0 4.2 6.5 3.6 8.2-.6 1.2-6.6 1.2-7.2 0-.6-1.7 2.2-8.2 3.6-8.2z"
+              fill={pastel.butterDeep}
               transform={`rotate(${deg} 20 20)`}
             />
           ))}
         </SunRays>
-        <circle cx="20" cy="20" r="10" fill={pastel.butter} />
-        {cheeks(23, 14.5, 25.5)}
-        {face(20, 19, 6)}
+        <circle cx="20" cy="20" r="11" fill={pastel.butter} />
+        <circle cx="16" cy="16" r="3" fill={white} opacity={0.45} />
+        {cheeks(23.5, 14, 26)}
+        {face(20, 19.5, 6.5)}
       </>
     ),
     moon: (
@@ -202,37 +198,6 @@ export function Sticker({
           strokeLinecap="round"
         />
         {smile(15.3, 25)}
-      </>
-    ),
-    angel: (
-      <>
-        <Wing
-          side="left"
-          d="M15 21c-6-1-11-6-10-11 3 0 9 3 11 8z"
-          fill={white}
-          stroke={pastel.skySoft}
-          strokeWidth="1.2"
-        />
-        <Wing
-          side="right"
-          d="M25 21c6-1 11-6 10-11-3 0-9 3-11 8z"
-          fill={white}
-          stroke={pastel.skySoft}
-          strokeWidth="1.2"
-        />
-        <ellipse
-          cx="20"
-          cy="6"
-          rx="6"
-          ry="1.8"
-          fill="none"
-          stroke={pastel.butter}
-          strokeWidth="2"
-        />
-        <path d="M14 30c0-4 2.5-6 6-6s6 2 6 6z" fill={pastel.skySoft} />
-        <circle cx="20" cy="19" r="7" fill={pastel.peachSoft} />
-        {cheeks(21.5, 15.5, 24.5)}
-        {face(20, 18, 5)}
       </>
     ),
   };

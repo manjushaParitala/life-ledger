@@ -7,8 +7,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Not, Repository } from 'typeorm';
-import type { NoteSticker } from '@life-ledger/shared-types';
-import { pickSticker, STICKER_REPEAT_GAP } from './sticker-picker';
+import type { NoteColor, NoteSticker } from '@life-ledger/shared-types';
+import { pickColor, pickSticker, STICKER_REPEAT_GAP } from './sticker-picker';
 import { NoteEntity } from './note.entity';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
@@ -36,10 +36,13 @@ export class NotesService implements OnApplicationBootstrap {
 
   async create(dto: CreateNoteDto): Promise<NoteEntity> {
     this.assertNotEmpty(dto.title, dto.content);
-    const sticker = dto.sticker ?? pickSticker(await this.recentStickers());
+    const recent = await this.recentLooks();
+    const sticker = dto.sticker ?? pickSticker(recent.map((r) => r.sticker));
+    const color = dto.color ?? pickColor(recent.map((r) => r.color));
     return this.notes.save(
       this.notes.create({
         ...dto,
+        color,
         sticker,
         reminderAt: toDate(dto.reminderAt),
       }),
@@ -52,7 +55,9 @@ export class NotesService implements OnApplicationBootstrap {
     Object.assign(note, rest);
     // null means "surprise me": draw a fresh random sticker.
     if (rest.sticker === null)
-      note.sticker = pickSticker(await this.recentStickers(id));
+      note.sticker = pickSticker(
+        (await this.recentLooks(id)).map((r) => r.sticker),
+      );
     if (reminderAt !== undefined) note.reminderAt = toDate(reminderAt);
     this.assertNotEmpty(note.title, note.content);
     return this.notes.save(note);
@@ -85,17 +90,16 @@ export class NotesService implements OnApplicationBootstrap {
     this.logger.log(`Assigned stickers to ${missing.length} note(s)`);
   }
 
-  /** Stickers of the most recently created notes (newest first). */
-  private async recentStickers(
+  /** Colour and sticker of the most recently created notes (newest first). */
+  private async recentLooks(
     excludeId?: string,
-  ): Promise<(NoteSticker | null)[]> {
-    const rows = await this.notes.find({
-      select: { id: true, sticker: true },
+  ): Promise<{ color: NoteColor; sticker: NoteSticker | null }[]> {
+    return this.notes.find({
+      select: { id: true, color: true, sticker: true },
       where: excludeId ? { id: Not(excludeId) } : {},
       order: { createdAt: 'DESC' },
       take: STICKER_REPEAT_GAP,
     });
-    return rows.map((r) => r.sticker);
   }
 
   private assertNotEmpty(title: string, content: string) {

@@ -15,11 +15,16 @@ export interface DueInfo {
  * Single source of truth for "how urgent is this?". Shared by the web app
  * (cards, bell) and the API (reminder jobs) so both always agree.
  */
-export function getDueInfo(due: Date, now: Date = new Date()): DueInfo {
+export function getDueInfo(
+  due: Date,
+  now: Date = new Date(),
+  /** How many days ahead counts as "soon" (bills: 3, renewals/expiries: ~30). */
+  soonWindowDays: number = DUE_SOON_WINDOW_DAYS,
+): DueInfo {
   const days = differenceInCalendarDays(due, now);
   if (days < 0) return { status: 'overdue', days };
   if (days === 0) return { status: 'today', days };
-  if (days <= DUE_SOON_WINDOW_DAYS) return { status: 'soon', days };
+  if (days <= soonWindowDays) return { status: 'soon', days };
   return { status: 'upcoming', days };
 }
 

@@ -1,0 +1,126 @@
+export const DASHBOARD_PAGE_TEXT = {
+  statBillsDue: 'Bills due this month',
+  statTasksLeft: 'Tasks to do',
+  statNextVisit: 'Next appointment',
+  statExpiring: 'Renewals in 30 days',
+  none: 'None',
+};
+
+export const BILLS_TEXT = {
+  title: 'Bills',
+  subtitle: 'Every due date in one place, so late fees never sneak up.',
+  statDue: 'Due in the next 30 days',
+  statOverdue: 'Overdue',
+  statPaid: 'Paid this month',
+  statSubscriptions: 'Active subscriptions',
+  upcoming: 'Coming up',
+  paid: 'Paid recently',
+  paidChip: 'Paid',
+  paidOn: 'Paid on',
+};
+
+export const EXPENSES_TEXT = {
+  title: 'Expenses',
+  subtitle: 'Where the money went, month by month.',
+  addButton: 'Add expense',
+  statBudget: 'Monthly budget',
+  setBudget: 'Set budget',
+  editBudgetAria: 'Set monthly budget',
+  budgetTitle: (month: string) => `Budget for ${month}`,
+  fieldBudget: 'Budget in rupees',
+  budgetThisMonth: 'Budget this month',
+  useAsDefault: 'Use for every month',
+  defaultHint: 'Every month uses this budget until you change it.',
+  monthOnlyHint: (month: string, defaultAmount: string | null) =>
+    defaultAmount
+      ? `Only for ${month}. Other months keep the default of ${defaultAmount}.`
+      : `Only for ${month}. No default is set for other months yet.`,
+  statSpent: 'Spent this month',
+  statLeft: 'Budget left',
+  statOver: 'Over budget',
+  statTop: 'Biggest category',
+  statCount: 'Transactions',
+  breakdown: 'Where it went',
+  recent: 'Spending',
+  ofBudget: (pct: number) => `${pct}% of budget`,
+  all: 'All',
+  prevMonth: 'Previous month',
+  nextMonth: 'Next month',
+  today: 'Today',
+  yesterday: 'Yesterday',
+  emptyTitle: (month: string) => `No expenses in ${month}`,
+  emptyMessage: 'Add what you spend and Ledgie will show where the money goes.',
+  noMatchTitle: 'Nothing in this category',
+  noMatchMessage: 'Pick another category or add a new expense.',
+  loadFailedTitle: "Ledgie couldn't load your expenses",
+  loadFailedMessage: 'Check that the API is running, then try again.',
+  retry: 'Try again',
+  addTitle: 'Add expense',
+  editTitle: 'Edit expense',
+  fieldAmount: 'Amount in rupees',
+  fieldTitle: 'What was it for?',
+  fieldNote: 'Add a note (optional)',
+  fieldCategory: 'Category',
+  fieldPaid: 'When and how you paid',
+  fieldDate: 'Date',
+  add: 'Add',
+  save: 'Save',
+  cancel: 'Cancel',
+  delete: 'Delete',
+  saveFailed: "Couldn't save. Try again?",
+  editAria: (title: string) => `Edit ${title}`,
+};
+
+export const DOCUMENTS_TEXT = {
+  title: 'Documents',
+  subtitle: 'IDs, policies and warranties, with expiry dates watched for you.',
+  statTotal: 'Documents',
+  statExpiring: 'Expiring in 30 days',
+  statExpired: 'Expired',
+  all: 'All',
+  noExpiry: 'No expiry',
+  expires: 'Expires',
+  expired: 'Expired',
+  kinds: {
+    identity: 'Identity',
+    insurance: 'Insurance',
+    warranty: 'Warranty',
+    vehicle: 'Vehicle',
+    property: 'Property',
+    medical: 'Medical',
+  },
+};
+
+export const VEHICLES_TEXT = {
+  title: 'Vehicles',
+  subtitle: 'Insurance, PUC and service dates for everything with wheels.',
+  odometer: 'Odometer',
+  km: 'km',
+};
+
+export const HEALTH_TEXT = {
+  title: 'Health',
+  subtitle: 'Appointments, medicines and checkups for the whole family.',
+  statNext: 'Next appointment',
+  statMeds: 'Active medicines',
+  statCheckups: 'Checkups due',
+  appointments: 'Appointments',
+  medicines: 'Medicines',
+  checkups: 'Checkups',
+  daysLeft: (n: number) => `${n} day${n === 1 ? '' : 's'} left`,
+  refillSoon: 'Refill soon',
+};
+
+export const TASKS_TEXT = {
+  title: 'Tasks',
+  subtitle: 'Small things, ticked off one by one.',
+  progress: (done: number, total: number) => `${done} of ${total} done`,
+  todo: 'To do',
+  done: 'Done',
+  allDoneTitle: 'All done!',
+  allDoneMessage: 'Ledgie is proud of you. Time for a chai.',
+  noDue: 'No due date',
+  priority: { high: 'High', medium: 'Medium', low: 'Low' },
+  markDone: 'Mark as done',
+  markTodo: 'Mark as not done',
+};

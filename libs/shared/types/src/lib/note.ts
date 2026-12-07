@@ -17,7 +17,6 @@ export const NOTE_STICKERS = [
   'flower',
   'sun',
   'moon',
-  'angel',
 ] as const;
 export type NoteSticker = (typeof NOTE_STICKERS)[number];
 
@@ -35,7 +34,9 @@ export interface Note {
 }
 
 /** Fields the user edits; the rest is set by the system. */
-export type NoteInput = Pick<Note, 'title' | 'content' | 'color' | 'pinned'> & {
+export type NoteInput = Pick<Note, 'title' | 'content' | 'pinned'> & {
+  /** Omitted = the server picks a random colour. */
+  color?: NoteColor;
   /** null clears the reminder. */
   reminderAt?: string | null;
   /** null = let the server pick a random sticker. */

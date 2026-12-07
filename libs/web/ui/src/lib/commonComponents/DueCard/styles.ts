@@ -7,8 +7,7 @@ import { statusColors } from '../StatusChip/styles';
 export const CardRoot = styled(Card, {
   shouldForwardProp: (prop) => prop !== 'delayMs',
 })<{ delayMs: number }>(({ delayMs }) => ({
-  opacity: 0,
-  animation: `${riseIn} .45s ease-out ${delayMs}ms forwards`,
+  animation: `${riseIn} .45s ease-out ${delayMs}ms both`,
   transition: 'transform .2s',
   '&:hover': { transform: 'translateY(-4px)' },
 }));

@@ -127,7 +127,7 @@ export const Content = styled(Typography)(({ theme }) => ({
   color: theme.palette.text.secondary,
   fontSize: 14.5,
   display: '-webkit-box',
-  WebkitLineClamp: 8,
+  WebkitLineClamp: 4, // keep cards compact; full text opens in the editor
   WebkitBoxOrient: 'vertical',
   overflow: 'hidden',
 }));

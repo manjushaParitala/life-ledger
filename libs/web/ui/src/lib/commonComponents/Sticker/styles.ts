@@ -2,9 +2,7 @@ import { styled } from '@mui/material/styles';
 import {
   blink,
   drift,
-  flap,
   float,
-  fly,
   heartbeat,
   reducedMotion,
   rock,
@@ -14,7 +12,7 @@ import {
 } from '../../styles/Theme/animations';
 
 export type StickerKind =
-  'buddy' | 'heart' | 'star' | 'cloud' | 'flower' | 'sun' | 'moon' | 'angel';
+  'buddy' | 'heart' | 'star' | 'cloud' | 'flower' | 'sun' | 'moon';
 
 /** Each sticker's idle animation. Slightly different speeds keep a board lively. */
 const IDLE: Record<StickerKind, { anim: string; origin: string }> = {
@@ -25,7 +23,6 @@ const IDLE: Record<StickerKind, { anim: string; origin: string }> = {
   flower: { anim: `${sway} 3s ease-in-out infinite`, origin: '50% 100%' },
   sun: { anim: `${float} 4s ease-in-out infinite`, origin: '50% 50%' },
   moon: { anim: `${rock} 4.5s ease-in-out infinite`, origin: '50% 80%' },
-  angel: { anim: `${fly} 3.2s ease-in-out infinite`, origin: '50% 50%' },
 };
 
 export const StickerSvg = styled('svg', {
@@ -58,12 +55,3 @@ export const TwinkleStar = styled('path')({
   animation: `${twinkle} 1.8s ease-in-out infinite`,
   ...reducedMotion,
 });
-
-/** Angel wings flap from their root next to the body. */
-export const Wing = styled('path', {
-  shouldForwardProp: (p) => p !== 'side',
-})<{ side: 'left' | 'right' }>(({ side }) => ({
-  transformOrigin: side === 'left' ? '15px 21px' : '25px 21px',
-  animation: `${flap} .45s ease-in-out infinite`,
-  ...reducedMotion,
-}));

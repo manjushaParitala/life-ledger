@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
 import { NotesModule } from './notes/notes.module';
+import { ExpensesModule } from './expenses/expenses.module';
+import { BudgetsModule } from './budgets/budgets.module';
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import { NotesModule } from './notes/notes.module';
     }),
     HealthModule,
     NotesModule,
+    ExpensesModule,
+    BudgetsModule,
   ],
 })
 export class AppModule {}

@@ -120,16 +120,21 @@ export const rock = keyframes`
   50% { transform: rotate(6deg) translateY(-3px); }
 `;
 
-/** Wing flap: squash horizontally around the wing root. */
-export const flap = keyframes`
-  0%, 100% { transform: scaleY(1) rotate(0deg); }
-  50% { transform: scaleY(.55) rotate(-12deg); }
+/** Playful side-to-side shake (icons on hover). */
+export const shake = keyframes`
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  15% { transform: rotate(-14deg) translateX(-2px); }
+  30% { transform: rotate(12deg) translateX(2px); }
+  45% { transform: rotate(-9deg) translateX(-1px); }
+  60% { transform: rotate(6deg) translateX(1px); }
+  75% { transform: rotate(-3deg); }
 `;
 
-/** Little looping flight path. */
-export const fly = keyframes`
-  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
-  25% { transform: translate(3px, -6px) rotate(3deg); }
-  50% { transform: translate(0, -9px) rotate(-2deg); }
-  75% { transform: translate(-3px, -4px) rotate(4deg); }
+/** Hover wiggle: a touch bouncier than `shake` (separate name so it can replay). */
+export const wobble = keyframes`
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-16deg) scale(1.08); }
+  40% { transform: rotate(12deg) scale(1.08); }
+  60% { transform: rotate(-8deg) scale(1.04); }
+  80% { transform: rotate(4deg) scale(1.02); }
 `;
