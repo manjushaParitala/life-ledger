@@ -1,26 +1,23 @@
-import { render } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-
+import { renderWithTheme } from '@life-ledger/ui/testing';
 import App from './app';
 
+const renderApp = () =>
+  renderWithTheme(
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>,
+  );
+
 describe('App', () => {
-  it('should render successfully', () => {
-    const { baseElement } = render(
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>,
-    );
-    expect(baseElement).toBeTruthy();
+  it('renders the shell with navigation', () => {
+    renderApp();
+    expect(screen.getAllByText('Bills').length).toBeGreaterThan(0);
   });
 
-  it('should have a greeting as the title', () => {
-    const { getAllByText } = render(
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>,
-    );
-    expect(
-      getAllByText(new RegExp('Welcome web', 'gi')).length > 0,
-    ).toBeTruthy();
+  it('shows the dashboard greeting', () => {
+    renderApp();
+    expect(screen.getByText(/Good (morning|afternoon|evening)/i)).toBeTruthy();
   });
 });

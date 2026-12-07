@@ -74,6 +74,7 @@
     "@aws-sdk/client-ses": "^3.1176.0",
     "@aws-sdk/client-sns": "^3.1176.0",
     "@aws-sdk/s3-request-presigner": "^3.1176.0",
+    "@life-ledger/shared-types": "*",
     "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^12.1.1",
@@ -88,6 +89,7 @@
     "bullmq": "^6.7.8",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "date-fns": "^4.4.0",
     "ioredis": "^5.11.1",
     "nest-winston": "^2.0.0",
     "passport": "^0.7.0",
@@ -101,6 +103,8 @@
   },
   "devDependencies": {
     "@nestjs/testing": "^11.0.0",
-    "@types/passport-jwt": "^4.0.1"
+    "@types/passport-jwt": "^4.0.1",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
   }
 }

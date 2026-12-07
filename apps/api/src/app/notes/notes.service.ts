@@ -1,0 +1,106 @@
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnApplicationBootstrap,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
+import type { NoteSticker } from '@life-ledger/shared-types';
+import { pickSticker, STICKER_REPEAT_GAP } from './sticker-picker';
+import { NoteEntity } from './note.entity';
+import { CreateNoteDto } from './dto/create-note.dto';
+import { UpdateNoteDto } from './dto/update-note.dto';
+
+const toDate = (iso?: string | null) => (iso ? new Date(iso) : null);
+
+@Injectable()
+export class NotesService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(NotesService.name);
+
+  constructor(
+    @InjectRepository(NoteEntity)
+    private readonly notes: Repository<NoteEntity>,
+  ) {}
+
+  findAll(): Promise<NoteEntity[]> {
+    return this.notes.find({ order: { pinned: 'DESC', updatedAt: 'DESC' } });
+  }
+
+  async findOne(id: string): Promise<NoteEntity> {
+    const note = await this.notes.findOneBy({ id });
+    if (!note) throw new NotFoundException(`Note ${id} not found`);
+    return note;
+  }
+
+  async create(dto: CreateNoteDto): Promise<NoteEntity> {
+    this.assertNotEmpty(dto.title, dto.content);
+    const sticker = dto.sticker ?? pickSticker(await this.recentStickers());
+    return this.notes.save(
+      this.notes.create({
+        ...dto,
+        sticker,
+        reminderAt: toDate(dto.reminderAt),
+      }),
+    );
+  }
+
+  async update(id: string, dto: UpdateNoteDto): Promise<NoteEntity> {
+    const note = await this.findOne(id);
+    const { reminderAt, ...rest } = dto;
+    Object.assign(note, rest);
+    // null means "surprise me": draw a fresh random sticker.
+    if (rest.sticker === null)
+      note.sticker = pickSticker(await this.recentStickers(id));
+    if (reminderAt !== undefined) note.reminderAt = toDate(reminderAt);
+    this.assertNotEmpty(note.title, note.content);
+    return this.notes.save(note);
+  }
+
+  async remove(id: string): Promise<void> {
+    const { affected } = await this.notes.delete({ id });
+    if (!affected) throw new NotFoundException(`Note ${id} not found`);
+  }
+
+  /** Give older notes without a sticker one, oldest first, with the same no-repeat rule. */
+  async onApplicationBootstrap() {
+    const missing = await this.notes.find({
+      where: { sticker: IsNull() },
+      order: { createdAt: 'ASC' },
+    });
+    if (!missing.length) return;
+    const recent: NoteSticker[] = (
+      await this.notes.find({
+        where: { sticker: Not(IsNull()) },
+        order: { createdAt: 'DESC' },
+        take: STICKER_REPEAT_GAP,
+      })
+    ).map((n) => n.sticker as NoteSticker);
+    for (const note of missing) {
+      note.sticker = pickSticker(recent);
+      recent.unshift(note.sticker);
+    }
+    await this.notes.save(missing);
+    this.logger.log(`Assigned stickers to ${missing.length} note(s)`);
+  }
+
+  /** Stickers of the most recently created notes (newest first). */
+  private async recentStickers(
+    excludeId?: string,
+  ): Promise<(NoteSticker | null)[]> {
+    const rows = await this.notes.find({
+      select: { id: true, sticker: true },
+      where: excludeId ? { id: Not(excludeId) } : {},
+      order: { createdAt: 'DESC' },
+      take: STICKER_REPEAT_GAP,
+    });
+    return rows.map((r) => r.sticker);
+  }
+
+  private assertNotEmpty(title: string, content: string) {
+    if (!title.trim() && !content.trim()) {
+      throw new BadRequestException('A note needs a title or some content');
+    }
+  }
+}

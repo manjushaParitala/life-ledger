@@ -16,6 +16,10 @@ module.exports = {
   transform: {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
+  // Several @nestjs v12 packages ship ESM only; compile them for Jest's CJS runtime.
+  transformIgnorePatterns: [
+    'node_modules/(?!(@nestjs/(typeorm|terminus|config|jwt|passport|bullmq|bull-shared))/)',
+  ],
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: 'test-output/jest/coverage',
 };

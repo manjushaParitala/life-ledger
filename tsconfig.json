@@ -14,6 +14,12 @@
     },
     {
       "path": "./apps/web-e2e"
+    },
+    {
+      "path": "./libs/shared/utils"
+    },
+    {
+      "path": "./libs/web/ui"
     }
   ],
   "compilerOptions": {}

@@ -1,51 +1,32 @@
-// Uncomment this line to use CSS modules
-// import styles from './app.module.css';
-import NxWelcome from './nx-welcome';
-
-import { Route, Routes, Link } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
+import { AppShell } from './layout/AppShell';
+import { Dashboard } from './pages/Dashboard';
+import { ComingSoon } from './pages/ComingSoon';
+import { Notes } from './pages/Notes';
+import { COMING_SOON_TEXT, NAV_ITEMS, ROUTES } from './constants';
+import { getMockDueItems } from './mock-data/dueItems';
 
 export function App() {
   return (
-    <div>
-      <NxWelcome title="web" />
-
-      {/* START: routes */}
-      {/* These routes and navigation have been generated for you */}
-      {/* Feel free to move and update them to fit your needs */}
-      <br />
-      <hr />
-      <br />
-      <nav>
-        <ul>
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/page-2">Page 2</Link>
-          </li>
-        </ul>
-      </nav>
+    <AppShell notificationCount={getMockDueItems().length}>
       <Routes>
+        <Route path={ROUTES.home} element={<Dashboard />} />
+        <Route path={ROUTES.notes} element={<Notes />} />
+        {NAV_ITEMS.filter(
+          (n) => n.path !== ROUTES.home && n.path !== ROUTES.notes,
+        ).map((n) => (
+          <Route
+            key={n.path}
+            path={n.path}
+            element={<ComingSoon title={n.label} />}
+          />
+        ))}
         <Route
-          path="/"
-          element={
-            <div>
-              This is the generated root route.{' '}
-              <Link to="/page-2">Click here for page 2.</Link>
-            </div>
-          }
-        />
-        <Route
-          path="/page-2"
-          element={
-            <div>
-              <Link to="/">Click here to go back to root page.</Link>
-            </div>
-          }
+          path="*"
+          element={<ComingSoon title={COMING_SOON_TEXT.notFoundTitle} />}
         />
       </Routes>
-      {/* END: routes */}
-    </div>
+    </AppShell>
   );
 }
 
