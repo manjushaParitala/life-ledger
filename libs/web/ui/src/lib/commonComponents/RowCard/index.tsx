@@ -4,6 +4,7 @@ import {
   IconTile,
   IconWiggle,
   Row,
+  StrikeText,
   Subtitle,
   Text,
   Title,
@@ -70,7 +71,9 @@ export function RowCard({
         </IconTile>
       )}
       <Text>
-        <Title struck={done}>{title}</Title>
+        <Title>
+          <StrikeText struck={done}>{title}</StrikeText>
+        </Title>
         {subtitle && <Subtitle>{subtitle}</Subtitle>}
       </Text>
       {trailing && <Trailing>{trailing}</Trailing>}

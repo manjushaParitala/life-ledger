@@ -1,17 +1,18 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Badge, List, ListItemText, Toolbar } from '@mui/material';
+import { List, ListItemText, Toolbar } from '@mui/material';
 import MenuRounded from '@mui/icons-material/MenuRounded';
-import NotificationsRounded from '@mui/icons-material/NotificationsRounded';
+import { NotificationBell } from '../NotificationBell';
 import {
   A11Y_TEXT,
   APP_NAME_PREFIX,
   APP_NAME_SUFFIX,
   NAV_ITEMS,
   ROUTES,
+  SETTINGS_NAV_ITEM,
+  type NavItem,
 } from '../../constants';
 import {
-  BellButton,
   Brand,
   Content,
   DesktopDrawer,
@@ -22,6 +23,7 @@ import {
   NavButton,
   NavIcon,
   NavContainer,
+  NavFooter,
   Root,
   Spacer,
   TopBar,
@@ -29,16 +31,28 @@ import {
 
 export interface AppShellProps {
   children: ReactNode;
-  /** Unread notification count shown on the bell. */
-  notificationCount?: number;
 }
 
-export function AppShell({
-  children,
-  notificationCount = 0,
-}: Readonly<AppShellProps>) {
+export function AppShell({ children }: Readonly<AppShellProps>) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = () => setMobileOpen(false);
+
+  const navLink = ({ label, path, Icon, tint }: NavItem) => (
+    <NavButton
+      key={path}
+      component={NavLink}
+      to={path}
+      end={path === ROUTES.home}
+      onClick={closeMobile}
+    >
+      <NavIcon>
+        <IconTile tint={tint}>
+          <Icon fontSize="small" />
+        </IconTile>
+      </NavIcon>
+      <ListItemText primary={label} />
+    </NavButton>
+  );
 
   const nav = (
     <NavContainer>
@@ -46,24 +60,8 @@ export function AppShell({
         {APP_NAME_PREFIX}
         <span>{APP_NAME_SUFFIX}</span>
       </Brand>
-      <List>
-        {NAV_ITEMS.map(({ label, path, Icon, tint }) => (
-          <NavButton
-            key={path}
-            component={NavLink}
-            to={path}
-            end={path === ROUTES.home}
-            onClick={closeMobile}
-          >
-            <NavIcon>
-              <IconTile tint={tint}>
-                <Icon fontSize="small" />
-              </IconTile>
-            </NavIcon>
-            <ListItemText primary={label} />
-          </NavButton>
-        ))}
-      </List>
+      <List>{NAV_ITEMS.map(navLink)}</List>
+      <NavFooter>{navLink(SETTINGS_NAV_ITEM)}</NavFooter>
     </NavContainer>
   );
 
@@ -84,11 +82,7 @@ export function AppShell({
               <MenuRounded />
             </MenuButton>
             <Spacer />
-            <BellButton aria-label={A11Y_TEXT.notifications}>
-              <Badge badgeContent={notificationCount} color="error">
-                <NotificationsRounded />
-              </Badge>
-            </BellButton>
+            <NotificationBell />
           </Toolbar>
         </TopBar>
         <Content>{children}</Content>

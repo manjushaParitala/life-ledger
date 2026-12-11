@@ -1,12 +1,12 @@
-import type { pastel } from './colors';
+import type { PastelPalette } from './colors';
 
 // Expose the raw pastel tokens on the theme: theme.palette.pastel.mint
 declare module '@mui/material/styles' {
   interface Palette {
-    pastel: typeof pastel;
+    pastel: PastelPalette;
   }
   interface PaletteOptions {
-    pastel?: typeof pastel;
+    pastel?: PastelPalette;
   }
 }
 

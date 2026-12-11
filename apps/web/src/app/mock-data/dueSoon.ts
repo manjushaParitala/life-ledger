@@ -16,7 +16,10 @@ export interface DueItem {
 export const DUE_SOON_HORIZON_DAYS = 14;
 
 /** Everything due across modules (unpaid bills, renewals, expiries, appointments), soonest first. */
-export function getDueSoon(today = new Date()): DueItem[] {
+export function getDueSoon(
+  today = new Date(),
+  horizonDays = DUE_SOON_HORIZON_DAYS,
+): DueItem[] {
   const items: DueItem[] = [
     ...getMockBills(today)
       .filter((b) => !b.paidOn)
@@ -57,8 +60,6 @@ export function getDueSoon(today = new Date()): DueItem[] {
     })),
   ];
   return items
-    .filter(
-      (i) => differenceInCalendarDays(i.due, today) <= DUE_SOON_HORIZON_DAYS,
-    )
+    .filter((i) => differenceInCalendarDays(i.due, today) <= horizonDays)
     .sort((a, b) => a.due.getTime() - b.due.getTime());
 }

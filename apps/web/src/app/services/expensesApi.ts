@@ -2,8 +2,8 @@ import type { Expense, ExpenseInput } from '@life-ledger/shared-types';
 import { apiClient } from './apiClient';
 
 export const expensesApi = {
-  /** month: 'YYYY-MM' */
-  list: (month: string) =>
+  /** month: 'YYYY-MM'; leave out for every expense. */
+  list: (month?: string) =>
     apiClient
       .get<Expense[]>('/expenses', { params: { month } })
       .then((r) => r.data),

@@ -47,6 +47,8 @@ export interface NoteCardProps {
   onOpen: (note: Note) => void;
   onTogglePin: (id: string) => void;
   onDelete: (id: string) => void;
+  /** Asked before deleting; resolve false to keep the note. */
+  confirmDelete?: (note: Note) => Promise<boolean>;
   /** True right after creation, to play the "ta-da" animation. */
   fresh?: boolean;
 }
@@ -57,12 +59,14 @@ export function NoteCard({
   onOpen,
   onTogglePin,
   onDelete,
+  confirmDelete,
   fresh = false,
 }: Readonly<NoteCardProps>) {
   const [leaving, setLeaving] = useState(false);
   const [bouncing, setBouncing] = useState(false);
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    if (confirmDelete && !(await confirmDelete(note))) return;
     setLeaving(true);
     window.setTimeout(() => onDelete(note.id), NOTE_EXIT_MS);
   };

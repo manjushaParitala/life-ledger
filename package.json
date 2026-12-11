@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "infra:up": "docker compose up -d --wait",
-    "infra:down": "docker compose down",
+    "infra:up": "docker compose --env-file environments/.env.dev up -d --wait",
+    "infra:down": "docker compose --env-file environments/.env.dev down",
     "dev": "nx run-many -t serve -p api web",
     "test": "nx run-many -t test",
     "e2e": "nx e2e web-e2e"

@@ -58,3 +58,4 @@ test-output
 .env
 .env.*
 !.env.example
+!environments/.env.*.example

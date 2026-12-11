@@ -38,6 +38,7 @@ import type {
 import { EXPENSE_CATEGORY_META, EXPENSES_TEXT } from '../../constants';
 import { useExpenses } from '../../hooks/useExpenses';
 import { useBudget } from '../../hooks/useBudget';
+import { useCountUp } from '../../hooks/useCountUp';
 import { BudgetDialog } from './components/BudgetDialog';
 import { ExpenseDialog } from './components/ExpenseDialog';
 import {
@@ -94,6 +95,10 @@ export function Expenses() {
 
   const total = sum(expenses);
   const left = budget === null ? null : budget - total;
+  // Money counts up when the page or month loads.
+  const shownTotal = useCountUp(total, 900, 80);
+  const shownLeft = useCountUp(Math.abs(left ?? 0), 900, 160);
+  const usedPct = budget ? Math.round((total / budget) * 100) : null;
 
   const byCategory = useMemo(
     () =>
@@ -197,7 +202,7 @@ export function Expenses() {
             index={1}
             tint="lavenderSoft"
             icon={<AccountBalanceWalletRounded />}
-            value={formatCurrency(total)}
+            value={formatCurrency(Math.round(shownTotal))}
             label={EXPENSES_TEXT.statSpent}
           />
           {left === null ? null : left >= 0 ? (
@@ -205,7 +210,7 @@ export function Expenses() {
               index={2}
               tint="mintSoft"
               icon={<SavingsRounded />}
-              value={formatCurrency(left)}
+              value={formatCurrency(Math.round(shownLeft))}
               label={EXPENSES_TEXT.statLeft}
             />
           ) : (
@@ -213,7 +218,7 @@ export function Expenses() {
               index={2}
               tint="roseSoft"
               icon={<WarningAmberRounded />}
-              value={formatCurrency(-left)}
+              value={formatCurrency(Math.round(shownLeft))}
               label={EXPENSES_TEXT.statOver}
             />
           )}
@@ -255,9 +260,7 @@ export function Expenses() {
           <Section
             title={EXPENSES_TEXT.breakdown}
             aside={
-              budget === null
-                ? undefined
-                : EXPENSES_TEXT.ofBudget(Math.round((total / budget) * 100))
+              usedPct === null ? undefined : EXPENSES_TEXT.ofBudget(usedPct)
             }
           >
             <div key={month}>
@@ -277,9 +280,9 @@ export function Expenses() {
                 ))}
               </Bar>
               <Legend>
-                {byCategory.map((c) => (
-                  <LegendItem key={c.key}>
-                    <Dot color={c.color} />
+                {byCategory.map((c, i) => (
+                  <LegendItem key={c.key} delayMs={300 + i * 70}>
+                    <Dot color={c.color} className="legend-dot" />
                     <LegendLabel>{c.label}</LegendLabel>
                     <LegendValue>{formatCurrency(c.amount)}</LegendValue>
                   </LegendItem>

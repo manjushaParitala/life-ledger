@@ -1,4 +1,4 @@
-import { Button, Chip, InputBase, Typography } from '@mui/material';
+import { Button, Chip, IconButton, InputBase, Typography } from '@mui/material';
 import { alpha, styled } from '@mui/material/styles';
 import { heartbeat, radius, reducedMotion, riseIn } from '@life-ledger/ui';
 
@@ -46,13 +46,14 @@ export const Toolbar = styled('div')(({ theme }) => ({
   gap: theme.spacing(1.5),
 }));
 
-export const SearchBox = styled('label')(({ theme }) => ({
+/** A form, so Enter and the icon button both submit the search. */
+export const SearchBox = styled('form')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1),
   flex: '1 1 260px',
   maxWidth: 420,
-  padding: theme.spacing(1, 2),
+  padding: theme.spacing(0.5, 0.5, 0.5, 2.25),
   borderRadius: 999,
   backgroundColor: theme.palette.background.paper,
   border: `1.5px solid ${theme.palette.pastel.lavenderSoft}`,
@@ -65,6 +66,16 @@ export const SearchBox = styled('label')(({ theme }) => ({
 }));
 
 export const SearchInput = styled(InputBase)({ flex: 1 });
+
+export const SearchButton = styled(IconButton)(({ theme }) => ({
+  color: theme.palette.primary.main,
+  backgroundColor: alpha(theme.palette.primary.main, 0.1),
+  transition: 'background-color .2s, color .2s',
+  '&:hover': {
+    color: theme.palette.primary.contrastText,
+    backgroundColor: theme.palette.primary.main,
+  },
+}));
 
 export const FilterChip = styled(Chip, {
   shouldForwardProp: (prop) => prop !== 'active',

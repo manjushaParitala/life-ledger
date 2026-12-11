@@ -6,12 +6,15 @@ import {
   OnApplicationBootstrap,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Not, Repository } from 'typeorm';
+import { ILike, IsNull, Not, Repository } from 'typeorm';
 import type { NoteColor, NoteSticker } from '@life-ledger/shared-types';
 import { pickColor, pickSticker, STICKER_REPEAT_GAP } from './sticker-picker';
 import { NoteEntity } from './note.entity';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
+
+/** Escape LIKE wildcards so a search for "50%" matches literally. */
+const likePattern = (s: string) => `%${s.replace(/[\\%_]/g, '\\$&')}%`;
 
 const toDate = (iso?: string | null) => (iso ? new Date(iso) : null);
 
@@ -24,8 +27,17 @@ export class NotesService implements OnApplicationBootstrap {
     private readonly notes: Repository<NoteEntity>,
   ) {}
 
-  findAll(): Promise<NoteEntity[]> {
-    return this.notes.find({ order: { pinned: 'DESC', updatedAt: 'DESC' } });
+  findAll(search?: string): Promise<NoteEntity[]> {
+    const where = search
+      ? [
+          { title: ILike(likePattern(search)) },
+          { content: ILike(likePattern(search)) },
+        ]
+      : undefined;
+    return this.notes.find({
+      where,
+      order: { pinned: 'DESC', updatedAt: 'DESC' },
+    });
   }
 
   async findOne(id: string): Promise<NoteEntity> {

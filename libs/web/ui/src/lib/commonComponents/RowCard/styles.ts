@@ -58,14 +58,23 @@ export const IconTile = styled('span', {
 
 export const Text = styled('div')({ flexGrow: 1, minWidth: 0 });
 
-export const Title = styled(Typography, {
-  shouldForwardProp: (p) => p !== 'struck',
-})<{ struck: boolean }>(({ struck }) => ({
+export const Title = styled(Typography)({
   fontWeight: 700,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
-  textDecoration: struck ? 'line-through' : 'none',
+});
+
+/** Strike-through drawn as a growing line, so ticking an item "crosses it out". */
+export const StrikeText = styled('span', {
+  shouldForwardProp: (p) => p !== 'struck',
+})<{ struck: boolean }>(({ struck }) => ({
+  backgroundImage: 'linear-gradient(currentColor, currentColor)',
+  backgroundRepeat: 'no-repeat',
+  backgroundPosition: '0 55%',
+  backgroundSize: struck ? '100% 2px' : '0% 2px',
+  transition: 'background-size .35s ease-out',
+  ...reducedMotion,
 }));
 
 export const Subtitle = styled(Typography)(({ theme }) => ({

@@ -2,7 +2,10 @@ import type { Note, NoteInput } from '@life-ledger/shared-types';
 import { apiClient } from './apiClient';
 
 export const notesApi = {
-  list: () => apiClient.get<Note[]>('/notes').then((r) => r.data),
+  list: (search?: string) =>
+    apiClient
+      .get<Note[]>('/notes', { params: search ? { search } : undefined })
+      .then((r) => r.data),
   create: (input: NoteInput) =>
     apiClient.post<Note>('/notes', input).then((r) => r.data),
   update: (id: string, input: Partial<NoteInput>) =>

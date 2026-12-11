@@ -1,6 +1,6 @@
 import { Typography } from '@mui/material';
 import { alpha, keyframes, styled } from '@mui/material/styles';
-import { reducedMotion, type PastelColor } from '@life-ledger/ui';
+import { hop, reducedMotion, riseIn, type PastelColor } from '@life-ledger/ui';
 
 const grow = keyframes`from { transform: scaleX(0); }`;
 
@@ -33,7 +33,14 @@ export const Legend = styled('div')(({ theme }) => ({
   marginTop: theme.spacing(1.5),
 }));
 
-export const LegendItem = styled('div')(({ theme }) => ({
+export const LegendItem = styled('div', {
+  shouldForwardProp: (p) => p !== 'delayMs',
+})<{ delayMs: number }>(({ theme, delayMs }) => ({
+  animation: `${riseIn} .35s ease-out ${delayMs}ms both`,
+  transition: 'transform .2s',
+  '&:hover': { transform: 'translateY(-2px)' },
+  '&:hover .legend-dot': { animation: `${hop} .5s ease` },
+  ...reducedMotion,
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1),
@@ -95,6 +102,8 @@ export const DayGroup = styled('div')(({ theme }) => ({
 }));
 
 export const DayHeading = styled('div')(({ theme }) => ({
+  animation: `${riseIn} .35s ease-out both`,
+  ...reducedMotion,
   display: 'flex',
   justifyContent: 'space-between',
   padding: theme.spacing(0, 0.5),

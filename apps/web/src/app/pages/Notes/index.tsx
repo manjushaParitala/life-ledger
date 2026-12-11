@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Button } from '@mui/material';
 import AddRounded from '@mui/icons-material/AddRounded';
 import SearchRounded from '@mui/icons-material/SearchRounded';
@@ -6,6 +6,8 @@ import { EmptyState } from '@life-ledger/ui';
 import type { Note, NoteInput } from '@life-ledger/shared-types';
 import { NOTES_TEXT } from '../../constants';
 import { useNotes } from '../../hooks/useNotes';
+import { useSettings } from '../../settings/SettingsContext';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { NoteCard } from './components/NoteCard';
 import { NoteEditorDialog } from './components/NoteEditorDialog';
 import { NoteSkeletons } from './components/NoteSkeleton';
@@ -17,6 +19,7 @@ import {
   NewButton,
   Page,
   SearchBox,
+  SearchButton,
   SearchInput,
   Subtitle,
   Toolbar,
@@ -33,14 +36,25 @@ const FILTERS: { key: Filter; label: string }[] = [
 /** How long a new note keeps its sparkle/glow. */
 const FRESH_MS = 3000;
 
-const matches = (note: Note, query: string, filter: Filter) => {
-  if (filter === 'pinned' && !note.pinned) return false;
-  if (filter === 'reminders' && !note.reminderAt) return false;
-  const q = query.trim().toLowerCase();
-  return !q || `${note.title} ${note.content}`.toLowerCase().includes(q);
-};
+/** Search runs on the server; the filter chips narrow what it returned. */
+const matches = (note: Note, filter: Filter) =>
+  (filter !== 'pinned' || note.pinned) &&
+  (filter !== 'reminders' || !!note.reminderAt);
 
 export function Notes() {
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState('');
+  /** Search runs only on submit (icon click or Enter), not while typing. */
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    setSearch(query.trim());
+  };
+  /** Emptying the box shows every note again without needing a click. */
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (!value.trim()) setSearch('');
+  };
+
   const {
     notes,
     isLoading,
@@ -50,19 +64,32 @@ export function Notes() {
     update,
     remove,
     togglePin,
-  } = useNotes();
-  const [query, setQuery] = useState('');
+  } = useNotes(search);
   const [filter, setFilter] = useState<Filter>('all');
   const [editor, setEditor] = useState<{ open: boolean; note?: Note }>({
     open: false,
   });
   const [freshId, setFreshId] = useState<string | null>(null);
+  const { celebrations, confirmDelete } = useSettings().settings;
+  /** Note awaiting "Are you sure?", with the answer's resolver. */
+  const [pending, setPending] = useState<{
+    note: Note;
+    answer: (ok: boolean) => void;
+  } | null>(null);
+  const askToDelete = (note: Note) =>
+    new Promise<boolean>((resolve) => setPending({ note, answer: resolve }));
+  const answer = (ok: boolean) => {
+    pending?.answer(ok);
+    setPending(null);
+  };
 
   const visible = useMemo(
-    () => notes.filter((n) => matches(n, query, filter)),
-    [notes, query, filter],
+    () => notes.filter((n) => matches(n, filter)),
+    [notes, filter],
   );
   const ready = !isLoading && !isError;
+  // Keep the toolbar up while searching, even with no matches, so it can be cleared.
+  const hasNotes = notes.length > 0 || search !== '';
 
   const handleSave = async (input: Partial<NoteInput>) => {
     if (editor.note) return update(editor.note.id, input);
@@ -72,6 +99,7 @@ export function Notes() {
       pinned: false,
       ...input,
     });
+    if (!celebrations) return created;
     setFreshId(created.id);
     window.setTimeout(
       () => setFreshId((id) => (id === created.id ? null : id)),
@@ -97,16 +125,22 @@ export function Notes() {
         </NewButton>
       </Header>
 
-      {ready && notes.length > 0 && (
+      {ready && hasNotes && (
         <Toolbar>
-          <SearchBox>
-            <SearchRounded fontSize="small" />
+          <SearchBox role="search" onSubmit={handleSearch}>
             <SearchInput
               placeholder={NOTES_TEXT.searchPlaceholder}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => handleQueryChange(e.target.value)}
               inputProps={{ 'aria-label': NOTES_TEXT.searchPlaceholder }}
             />
+            <SearchButton
+              type="submit"
+              size="small"
+              aria-label={NOTES_TEXT.searchSubmit}
+            >
+              <SearchRounded fontSize="small" />
+            </SearchButton>
           </SearchBox>
           {FILTERS.map((f) => (
             <FilterChip
@@ -130,13 +164,13 @@ export function Notes() {
           }
         />
       )}
-      {ready && notes.length === 0 && (
+      {ready && !hasNotes && (
         <EmptyState
           title={NOTES_TEXT.emptyTitle}
           message={NOTES_TEXT.emptyMessage}
         />
       )}
-      {ready && notes.length > 0 && visible.length === 0 && (
+      {ready && hasNotes && visible.length === 0 && (
         <EmptyState
           title={NOTES_TEXT.noMatchTitle}
           message={NOTES_TEXT.noMatchMessage}
@@ -154,6 +188,7 @@ export function Notes() {
             onOpen={(n) => setEditor({ open: true, note: n })}
             onTogglePin={togglePin}
             onDelete={remove}
+            confirmDelete={confirmDelete ? askToDelete : undefined}
           />
         ))}
       </Board>
@@ -163,6 +198,16 @@ export function Notes() {
         note={editor.note}
         onClose={() => setEditor((e) => ({ ...e, open: false }))}
         onSave={handleSave}
+      />
+
+      <ConfirmDialog
+        open={!!pending}
+        title={NOTES_TEXT.confirmDeleteTitle}
+        message={NOTES_TEXT.confirmDeleteMessage(pending?.note.title ?? '')}
+        confirmLabel={NOTES_TEXT.confirmDeleteYes}
+        cancelLabel={NOTES_TEXT.confirmDeleteNo}
+        onConfirm={() => answer(true)}
+        onCancel={() => answer(false)}
       />
     </Page>
   );

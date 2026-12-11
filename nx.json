@@ -109,5 +109,8 @@
         "unitTestRunner": "vitest"
       }
     }
+  },
+  "tui": {
+    "enabled": false
   }
 }

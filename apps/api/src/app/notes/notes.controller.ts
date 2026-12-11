@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiNoContentResponse,
@@ -17,6 +18,7 @@ import {
 import { NotesService } from './notes.service';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateNoteDto } from './dto/update-note.dto';
+import { GetNotesDto } from './dto/get-notes.dto';
 
 @ApiTags('notes')
 @Controller('notes')
@@ -24,8 +26,8 @@ export class NotesController {
   constructor(private readonly notes: NotesService) {}
 
   @Get()
-  findAll() {
-    return this.notes.findAll();
+  findAll(@Query() query: GetNotesDto) {
+    return this.notes.findAll(query.search);
   }
 
   @Get(':id')

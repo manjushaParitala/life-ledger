@@ -1,13 +1,19 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { renderWithTheme } from '@life-ledger/ui/testing';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './app';
+import { SettingsProvider } from './settings/SettingsContext';
 
+// Same providers as main.tsx; queries never resolve here, which is fine for the shell.
 const renderApp = () =>
-  renderWithTheme(
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>,
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SettingsProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </SettingsProvider>
+    </QueryClientProvider>,
   );
 
 describe('App', () => {

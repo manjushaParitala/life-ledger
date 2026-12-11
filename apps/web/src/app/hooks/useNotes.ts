@@ -1,5 +1,10 @@
 import { useMemo } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type { Note, NoteInput } from '@life-ledger/shared-types';
 import { notesApi } from '../services/notesApi';
 
@@ -12,32 +17,45 @@ const byPinnedThenRecent = (a: Note, b: Note) =>
 /**
  * Notes from the API via React Query. Pin, edit and delete update the cache
  * optimistically, so the UI reacts instantly, and roll back if the API fails.
+ * `search` is matched on the server; each term is cached under its own key,
+ * so local changes are applied to every cached ['notes', ...] list.
  */
-export function useNotes() {
+export function useNotes(search = '') {
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: NOTES_QUERY_KEY, queryFn: notesApi.list });
+  const query = useQuery({
+    queryKey: [...NOTES_QUERY_KEY, search],
+    queryFn: () => notesApi.list(search || undefined),
+    placeholderData: keepPreviousData,
+  });
 
   /** Apply a local change now; return a rollback for onError. */
   const optimistic = async (change: (notes: Note[]) => Note[]) => {
     await queryClient.cancelQueries({ queryKey: NOTES_QUERY_KEY });
-    const previous = queryClient.getQueryData<Note[]>(NOTES_QUERY_KEY);
-    queryClient.setQueryData<Note[]>(NOTES_QUERY_KEY, (notes = []) =>
-      change(notes),
+    const previous = queryClient.getQueriesData<Note[]>({
+      queryKey: NOTES_QUERY_KEY,
+    });
+    queryClient.setQueriesData<Note[]>(
+      { queryKey: NOTES_QUERY_KEY },
+      (notes) => (notes ? change(notes) : notes),
     );
     return { previous };
   };
-  const rollback = (_e: unknown, _v: unknown, ctx?: { previous?: Note[] }) =>
-    queryClient.setQueryData(NOTES_QUERY_KEY, ctx?.previous);
+  type Snapshot = { previous?: [readonly unknown[], Note[] | undefined][] };
+  const rollback = (_e: unknown, _v: unknown, ctx?: Snapshot) =>
+    ctx?.previous?.forEach(([key, data]) =>
+      queryClient.setQueryData(key, data),
+    );
   const refetch = () =>
     queryClient.invalidateQueries({ queryKey: NOTES_QUERY_KEY });
 
   const createMutation = useMutation({
     mutationFn: notesApi.create,
     onSuccess: (note) =>
-      queryClient.setQueryData<Note[]>(NOTES_QUERY_KEY, (notes = []) => [
-        note,
-        ...notes,
-      ]),
+      queryClient.setQueriesData<Note[]>(
+        { queryKey: NOTES_QUERY_KEY },
+        (notes) => (notes ? [note, ...notes] : notes),
+      ),
+    onSettled: refetch,
   });
 
   const updateMutation = useMutation({

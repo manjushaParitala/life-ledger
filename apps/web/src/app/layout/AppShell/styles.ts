@@ -1,4 +1,5 @@
 import {
+  List,
   AppBar,
   Drawer,
   IconButton,
@@ -7,7 +8,7 @@ import {
   Typography,
 } from '@mui/material';
 import { alpha, styled } from '@mui/material/styles';
-import { radius, wiggle, type PastelColor } from '@life-ledger/ui';
+import { radius, type PastelColor } from '@life-ledger/ui';
 
 export const DRAWER_WIDTH = 248;
 
@@ -31,7 +32,17 @@ export const DesktopDrawer = styled(Drawer)(({ theme }) => ({
 }));
 
 export const NavContainer = styled('nav')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  minHeight: '100%',
   padding: theme.spacing(2),
+}));
+
+/** Pushes Settings to the bottom of the sidebar. */
+export const NavFooter = styled(List)(({ theme }) => ({
+  marginTop: 'auto',
+  paddingTop: theme.spacing(1),
+  borderTop: `1px solid ${theme.palette.divider}`,
 }));
 
 export const Brand = styled(Typography)(({ theme }) => ({
@@ -46,11 +57,11 @@ export const NavButton = styled(ListItemButton)(({ theme }) => ({
   marginBottom: theme.spacing(0.5),
   transition: 'all .2s',
   '&:hover': {
-    backgroundColor: theme.palette.pastel.lavenderSoft,
+    backgroundColor: theme.palette.primary.light,
     transform: 'translateX(4px)',
   },
   '&.active': {
-    backgroundColor: theme.palette.pastel.lavenderSoft,
+    backgroundColor: theme.palette.primary.light,
     '& .MuiListItemText-primary': { fontWeight: 800 },
   },
 })) as typeof ListItemButton; // cast keeps the polymorphic `component` prop
@@ -77,14 +88,6 @@ export const TopBar = styled(AppBar)(({ theme }) => ({
 export const MenuButton = styled(IconButton)(({ theme }) => ({
   marginRight: theme.spacing(1),
   [theme.breakpoints.up('md')]: { display: 'none' },
-}));
-
-export const BellButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
-  '& svg': {
-    transformOrigin: 'top center',
-    animation: `${wiggle} 4s ease-in-out infinite`,
-  },
 }));
 
 export const Spacer = styled('div')({ flexGrow: 1 });

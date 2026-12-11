@@ -19,11 +19,23 @@ export const A11Y_TEXT = {
   notifications: 'Notifications',
 };
 
+export const BELL_TEXT = {
+  title: 'Heads up',
+  subtitle: 'Overdue or due in the next 3 days.',
+  markAllSeen: 'Mark all as seen',
+  groups: { overdue: 'Overdue', today: 'Today', soon: 'Coming up' },
+  emptyTitle: 'All clear!',
+  emptyMessage: 'Nothing urgent. Ledgie will ring if something comes up.',
+  seeAll: 'See everything on Home',
+  unseen: 'New',
+};
+
 export const NOTES_TEXT = {
   title: 'Notes',
   subtitle: 'Little things worth remembering.',
   newNote: 'New note',
   searchPlaceholder: 'Search notes',
+  searchSubmit: 'Search',
   filterAll: 'All',
   filterPinned: 'Pinned',
   filterReminders: 'With reminders',
@@ -44,6 +56,11 @@ export const NOTES_TEXT = {
   clearReminder: 'Clear reminder',
   unpin: 'Unpin note',
   delete: 'Delete note',
+  confirmDeleteTitle: 'Delete this note?',
+  confirmDeleteMessage: (title: string) =>
+    title ? `"${title}" will be gone for good.` : 'It will be gone for good.',
+  confirmDeleteYes: 'Delete',
+  confirmDeleteNo: 'Keep it',
   cancel: 'Cancel',
   save: 'Save',
   untitled: 'Untitled',

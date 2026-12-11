@@ -5,10 +5,16 @@ import { HealthModule } from './health/health.module';
 import { NotesModule } from './notes/notes.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { BudgetsModule } from './budgets/budgets.module';
+import { TasksModule } from './tasks/tasks.module';
+import { ENV_FILES, validateEnv } from './config/env';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env'] }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ENV_FILES,
+      validate: validateEnv,
+    }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -27,6 +33,7 @@ import { BudgetsModule } from './budgets/budgets.module';
     NotesModule,
     ExpensesModule,
     BudgetsModule,
+    TasksModule,
   ],
 })
 export class AppModule {}

@@ -7,6 +7,7 @@ import DirectionsCarRounded from '@mui/icons-material/DirectionsCarRounded';
 import FavoriteRounded from '@mui/icons-material/FavoriteRounded';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import StickyNote2Rounded from '@mui/icons-material/StickyNote2Rounded';
+import SettingsRounded from '@mui/icons-material/SettingsRounded';
 import type { PastelColor } from '@life-ledger/ui';
 
 export interface NavItem {
@@ -26,6 +27,7 @@ export const ROUTES = {
   health: '/health',
   tasks: '/tasks',
   notes: '/notes',
+  settings: '/settings',
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
@@ -73,3 +75,11 @@ export const NAV_ITEMS: NavItem[] = [
     tint: 'peachSoft',
   },
 ];
+
+/** Pinned to the bottom of the sidebar, apart from the main sections. */
+export const SETTINGS_NAV_ITEM: NavItem = {
+  label: 'Settings',
+  path: ROUTES.settings,
+  Icon: SettingsRounded,
+  tint: 'lavenderSoft',
+};

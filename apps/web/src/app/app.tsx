@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { differenceInCalendarDays } from 'date-fns';
 import { AppShell } from './layout/AppShell';
 import { Dashboard } from './pages/Dashboard';
 import { Bills } from './pages/Bills';
@@ -10,9 +9,9 @@ import { Vehicles } from './pages/Vehicles';
 import { Health } from './pages/Health';
 import { Tasks } from './pages/Tasks';
 import { Notes } from './pages/Notes';
+import { Settings } from './pages/Settings';
 import { ComingSoon } from './pages/ComingSoon';
 import { COMING_SOON_TEXT, ROUTES } from './constants';
-import { getDueSoon } from './mock-data/dueSoon';
 
 const PAGES: Record<string, ReactElement> = {
   [ROUTES.home]: <Dashboard />,
@@ -23,19 +22,12 @@ const PAGES: Record<string, ReactElement> = {
   [ROUTES.health]: <Health />,
   [ROUTES.tasks]: <Tasks />,
   [ROUTES.notes]: <Notes />,
+  [ROUTES.settings]: <Settings />,
 };
 
-/** Bell count: anything overdue or due within 3 days. */
-const BELL_WINDOW_DAYS = 3;
-
 export function App() {
-  const today = new Date();
-  const bellCount = getDueSoon(today).filter(
-    (i) => differenceInCalendarDays(i.due, today) <= BELL_WINDOW_DAYS,
-  ).length;
-
   return (
-    <AppShell notificationCount={bellCount}>
+    <AppShell>
       <Routes>
         {Object.entries(PAGES).map(([path, element]) => (
           <Route key={path} path={path} element={element} />

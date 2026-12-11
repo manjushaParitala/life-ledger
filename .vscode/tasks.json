@@ -1,0 +1,80 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // ---- Sync (runs once, before any group) ----
+    {
+      "label": "Nx: sync",
+      "type": "shell",
+      "command": "npx nx sync",
+      "presentation": { "panel": "dedicated" },
+      "group": "none",
+      "problemMatcher": []
+    },
+
+    // ---- Individual serve tasks ----
+    {
+      "label": "Serve: api",
+      "type": "shell",
+      "command": "NODE_ENV=development npx nx serve api",
+      "presentation": { "panel": "dedicated" },
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "Serve: web",
+      "type": "shell",
+      "command": "npx nx run web:serve --configuration=development",
+      "presentation": { "panel": "dedicated" },
+      "group": "none",
+      "problemMatcher": []
+    },
+
+    // ---- Parallel sub-groups (hidden; used by the groups below) ----
+    {
+      "label": "Parallel: All-Frontend",
+      "dependsOn": ["Serve: web"],
+      "dependsOrder": "parallel",
+      "hide": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Parallel: All-Backend",
+      "dependsOn": ["Serve: api"],
+      "dependsOrder": "parallel",
+      "hide": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Parallel: All",
+      "dependsOn": ["Serve: api", "Serve: web"],
+      "dependsOrder": "parallel",
+      "hide": true,
+      "problemMatcher": []
+    },
+
+    // ---- Groups: sync first, then serve in parallel ----
+    {
+      "label": "Serve: All-Frontend",
+      "dependsOn": ["Nx: sync", "Parallel: All-Frontend"],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Serve: All-Backend",
+      "dependsOn": ["Nx: sync", "Parallel: All-Backend"],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Serve: All",
+      "dependsOn": ["Nx: sync", "Parallel: All"],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "problemMatcher": []
+    }
+
+    // "Serve: Core" omitted: this repo has no registry/gateway/auth/org services.
+  ]
+}
