@@ -2,27 +2,27 @@ import type { ReactElement } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from './layout/AppShell';
 import { Dashboard } from './pages/Dashboard';
-import { Bills } from './pages/Bills';
 import { Expenses } from './pages/Expenses';
-import { Documents } from './pages/Documents';
-import { Vehicles } from './pages/Vehicles';
-import { Health } from './pages/Health';
 import { Tasks } from './pages/Tasks';
 import { Notes } from './pages/Notes';
 import { Settings } from './pages/Settings';
 import { ComingSoon } from './pages/ComingSoon';
-import { COMING_SOON_TEXT, ROUTES } from './constants';
+import { Workbench } from './pages/Workbench';
+import { COMING_SOON_TEXT, NAV_ITEMS, ROUTES } from './constants';
 
 const PAGES: Record<string, ReactElement> = {
   [ROUTES.home]: <Dashboard />,
-  [ROUTES.bills]: <Bills />,
   [ROUTES.expenses]: <Expenses />,
-  [ROUTES.documents]: <Documents />,
-  [ROUTES.vehicles]: <Vehicles />,
-  [ROUTES.health]: <Health />,
   [ROUTES.tasks]: <Tasks />,
   [ROUTES.notes]: <Notes />,
   [ROUTES.settings]: <Settings />,
+  // Modules still being built show the workbench page.
+  ...Object.fromEntries(
+    NAV_ITEMS.filter((i) => i.soon).map((i) => [
+      i.path,
+      <Workbench key={i.path} path={i.path} />,
+    ]),
+  ),
 };
 
 export function App() {

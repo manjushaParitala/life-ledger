@@ -56,6 +56,14 @@ class EnvVars {
   @IsString() @IsNotEmpty() JWT_REFRESH_SECRET!: string;
 
   @IsOptional() @IsString() AWS_REGION?: string;
+
+  @IsOptional() @IsString() SMTP_HOST?: string;
+  @IsOptional() @IsInt() SMTP_PORT?: number;
+  @IsOptional() @IsString() SMTP_USER?: string;
+  @IsOptional() @IsString() SMTP_PASS?: string;
+  @IsOptional() @IsString() MAIL_FROM?: string;
+  @IsOptional() @IsString() REMINDER_EMAIL_TO?: string;
+  @IsOptional() @IsString() WEB_URL?: string;
 }
 
 /** Fail fast at boot with every bad var listed, instead of a vague DB error later. */

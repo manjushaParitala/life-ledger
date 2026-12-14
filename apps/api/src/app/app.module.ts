@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
 import { NotesModule } from './notes/notes.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { BudgetsModule } from './budgets/budgets.module';
 import { TasksModule } from './tasks/tasks.module';
+import { RemindersModule } from './reminders/reminders.module';
 import { ENV_FILES, validateEnv } from './config/env';
 
 @Module({
@@ -34,6 +36,8 @@ import { ENV_FILES, validateEnv } from './config/env';
     ExpensesModule,
     BudgetsModule,
     TasksModule,
+    ScheduleModule.forRoot(),
+    RemindersModule,
   ],
 })
 export class AppModule {}

@@ -8,6 +8,7 @@ import {
   APP_NAME_PREFIX,
   APP_NAME_SUFFIX,
   NAV_ITEMS,
+  NAV_TEXT,
   ROUTES,
   SETTINGS_NAV_ITEM,
   type NavItem,
@@ -24,7 +25,9 @@ import {
   NavIcon,
   NavContainer,
   NavFooter,
+  NavSectionLabel,
   Root,
+  SoonBadge,
   Spacer,
   TopBar,
 } from './styles';
@@ -37,7 +40,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = () => setMobileOpen(false);
 
-  const navLink = ({ label, path, Icon, tint }: NavItem) => (
+  const navLink = ({ label, path, Icon, tint, soon }: NavItem) => (
     <NavButton
       key={path}
       component={NavLink}
@@ -51,6 +54,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
         </IconTile>
       </NavIcon>
       <ListItemText primary={label} />
+      {soon && <SoonBadge>{NAV_TEXT.soon}</SoonBadge>}
     </NavButton>
   );
 
@@ -60,7 +64,9 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
         {APP_NAME_PREFIX}
         <span>{APP_NAME_SUFFIX}</span>
       </Brand>
-      <List>{NAV_ITEMS.map(navLink)}</List>
+      <List>{NAV_ITEMS.filter((i) => !i.soon).map(navLink)}</List>
+      <NavSectionLabel>{NAV_TEXT.inTheWorks}</NavSectionLabel>
+      <List>{NAV_ITEMS.filter((i) => i.soon).map(navLink)}</List>
       <NavFooter>{navLink(SETTINGS_NAV_ITEM)}</NavFooter>
     </NavContainer>
   );

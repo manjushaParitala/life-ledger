@@ -98,3 +98,23 @@ export const Content = styled('main')(({ theme }) => ({
 }));
 
 export const NavIcon = styled(ListItemIcon)({ minWidth: 40 });
+
+/** Small heading above the modules that are not built yet. */
+export const NavSectionLabel = styled('div')(({ theme }) => ({
+  margin: theme.spacing(2, 2, 0.5),
+  fontSize: 11,
+  fontWeight: 800,
+  letterSpacing: '.08em',
+  textTransform: 'uppercase',
+  color: theme.palette.text.secondary,
+}));
+
+export const SoonBadge = styled('span')(({ theme }) => ({
+  fontSize: 10,
+  fontWeight: 800,
+  padding: theme.spacing(0.25, 0.75),
+  borderRadius: 999,
+  color: theme.palette.pastel.ink,
+  backgroundColor: theme.palette.pastel.butterSoft,
+  border: `1px solid ${theme.palette.pastel.butter}`,
+}));

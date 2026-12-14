@@ -16,6 +16,8 @@ export interface NavItem {
   Icon: SvgIconComponent;
   /** Pastel token used for the icon tile background. */
   tint: PastelColor;
+  /** Not built yet: listed under "In the works" with a Soon badge. */
+  soon?: boolean;
 }
 
 export const ROUTES = {
@@ -33,34 +35,10 @@ export const ROUTES = {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', path: ROUTES.home, Icon: HomeRounded, tint: 'lavenderSoft' },
   {
-    label: 'Bills',
-    path: ROUTES.bills,
-    Icon: ReceiptLongRounded,
-    tint: 'peachSoft',
-  },
-  {
     label: 'Expenses',
     path: ROUTES.expenses,
     Icon: AccountBalanceWalletRounded,
     tint: 'mintSoft',
-  },
-  {
-    label: 'Documents',
-    path: ROUTES.documents,
-    Icon: FolderRounded,
-    tint: 'skySoft',
-  },
-  {
-    label: 'Vehicles',
-    path: ROUTES.vehicles,
-    Icon: DirectionsCarRounded,
-    tint: 'roseSoft',
-  },
-  {
-    label: 'Health',
-    path: ROUTES.health,
-    Icon: FavoriteRounded,
-    tint: 'roseSoft',
   },
   {
     label: 'Tasks',
@@ -73,6 +51,34 @@ export const NAV_ITEMS: NavItem[] = [
     path: ROUTES.notes,
     Icon: StickyNote2Rounded,
     tint: 'peachSoft',
+  },
+  {
+    label: 'Bills',
+    path: ROUTES.bills,
+    Icon: ReceiptLongRounded,
+    tint: 'peachSoft',
+    soon: true,
+  },
+  {
+    label: 'Documents',
+    path: ROUTES.documents,
+    Icon: FolderRounded,
+    tint: 'skySoft',
+    soon: true,
+  },
+  {
+    label: 'Vehicles',
+    path: ROUTES.vehicles,
+    Icon: DirectionsCarRounded,
+    tint: 'roseSoft',
+    soon: true,
+  },
+  {
+    label: 'Health',
+    path: ROUTES.health,
+    Icon: FavoriteRounded,
+    tint: 'roseSoft',
+    soon: true,
   },
 ];
 

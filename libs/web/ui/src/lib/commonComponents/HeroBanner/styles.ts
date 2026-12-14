@@ -100,3 +100,11 @@ export const Illustration = styled('div')(({ theme }) => ({
     '&::before, &::after': { animation: 'none' },
   },
 }));
+
+export const Actions = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: theme.spacing(1),
+  marginTop: theme.spacing(2),
+  position: 'relative',
+}));

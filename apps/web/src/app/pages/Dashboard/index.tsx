@@ -1,48 +1,52 @@
 import { useMemo, useState } from 'react';
 import {
   differenceInCalendarDays,
+  format,
   formatDistanceToNowStrict,
   parseISO,
 } from 'date-fns';
+import AddRounded from '@mui/icons-material/AddRounded';
 import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
 import EventAvailableRounded from '@mui/icons-material/EventAvailableRounded';
 import HourglassBottomRounded from '@mui/icons-material/HourglassBottomRounded';
 import {
-  DueCard,
-  EmptyState,
   FilterChip,
   HeroBanner,
   PageContainer,
-  Section,
-  SectionGrid,
   StatGrid,
   StatTile,
 } from '@life-ledger/ui';
 import { formatCurrency, getGreeting } from '@life-ledger/shared-utils';
+import type { NoteInput } from '@life-ledger/shared-types';
 import { DASHBOARD_PAGE_TEXT, DASHBOARD_TEXT } from '../../constants';
 import { getMockBills } from '../../mock-data/bills';
 import { getMockDocuments } from '../../mock-data/documents';
 import { getMockAppointments } from '../../mock-data/health';
 import { getMockVehicles } from '../../mock-data/vehicles';
 import { useTasks } from '../../hooks/useTasks';
+import { useNotes } from '../../hooks/useNotes';
+import { useExpenses } from '../../hooks/useExpenses';
 import { useDueItems } from '../../hooks/useDueItems';
 import { DUE_SOON_HORIZON_DAYS, type DueItem } from '../../mock-data/dueSoon';
 import { useCountUp } from '../../hooks/useCountUp';
-import { AsideRow, CountBadge } from './styles';
 import { useSettings } from '../../settings/SettingsContext';
+import { TaskDialog } from '../Tasks/components/TaskDialog';
+import { ExpenseDialog } from '../Expenses/components/ExpenseDialog';
+import { NoteEditorDialog } from '../Notes/components/NoteEditorDialog';
+import { BudgetPanel } from './components/BudgetPanel';
+import { NotesPanel } from './components/NotesPanel';
+import { TodayPanel } from './components/TodayPanel';
+import { UpcomingPanel, type UpcomingItem } from './components/UpcomingPanel';
+import { Board, QuickAdd } from './styles';
 
-/** Show at most this many cards in "Due soon". */
-const MAX_DUE_CARDS = 8;
 const RENEWAL_HORIZON_DAYS = 30;
 
-/** A card in the section: like a due item, but a task may have no date. */
-type DueCardItem = Omit<DueItem, 'due'> & { due: Date | null };
-
-/** Which stat tile is filtering the cards below, if any. */
+/** Which stat tile is filtering the Upcoming panel, if any. */
 type StatFilter = 'bills' | 'tasks' | 'health' | 'renewals';
+type Adding = 'task' | 'expense' | 'note' | null;
 
-/** Cards each tile shows (Tasks is built from the task list instead). */
+/** Items each tile shows (Tasks is built from the task list instead). */
 const FILTER_MATCH: Record<
   Exclude<StatFilter, 'tasks'>,
   (item: DueItem, days: number) => boolean
@@ -54,21 +58,24 @@ const FILTER_MATCH: Record<
 };
 
 export function Dashboard() {
-  // Tasks come from the API; bills, vehicles, documents and health are still mock.
-  const { tasks, isLoading: tasksLoading } = useTasks();
-  // 30 days ahead, so the month-wide tiles have cards to show when picked.
+  // Tasks, notes and expenses come from the API; the rest is still mock.
+  const { tasks, isLoading: tasksLoading, create: createTask } = useTasks();
+  const { create: createNote } = useNotes();
+  const month = format(new Date(), 'yyyy-MM');
+  const { create: createExpense, remove: removeExpense } = useExpenses(month);
   const { items: monthDue } = useDueItems(RENEWAL_HORIZON_DAYS);
   const [filter, setFilter] = useState<StatFilter | null>(null);
-  const toggle = (f: StatFilter) => setFilter((cur) => (cur === f ? null : f));
+  const [adding, setAdding] = useState<Adding>(null);
+  const closeDialog = () => setAdding(null);
+  const name = useSettings().settings.displayName.trim();
 
   const today = new Date();
   const daysTo = (d: Date) => differenceInCalendarDays(d, today);
   const dueSoon = monthDue.filter(
     (i) => daysTo(i.due) <= DUE_SOON_HORIZON_DAYS,
   );
-  // "Tasks to do" counts every open task, so its cards come straight from the
-  // task list: dated ones first (soonest first), then the undated ones.
-  const openTaskCards: DueCardItem[] = tasks
+  // "Tasks to do" counts every open task, so it lists them all: dated first.
+  const openTaskItems: UpcomingItem[] = tasks
     .filter((t) => !t.done)
     .map((t) => ({
       id: `task-${t.id}`,
@@ -79,51 +86,80 @@ export function Dashboard() {
     .sort(
       (a, b) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity),
     );
-  let cards: DueCardItem[] = dueSoon.slice(0, MAX_DUE_CARDS);
-  if (filter === 'tasks') cards = openTaskCards;
+  let upcoming: UpcomingItem[] = dueSoon;
+  if (filter === 'tasks') upcoming = openTaskItems;
   else if (filter)
-    cards = monthDue.filter((i) => FILTER_MATCH[filter](i, daysTo(i.due)));
+    upcoming = monthDue.filter((i) => FILTER_MATCH[filter](i, daysTo(i.due)));
+
   const tileProps = (f: StatFilter, label: string) => ({
     active: filter === f,
-    onClick: () => toggle(f),
+    onClick: () => setFilter((cur) => (cur === f ? null : f)),
     ariaLabel: DASHBOARD_PAGE_TEXT.filterAria(label),
   });
-  const name = useSettings().settings.displayName.trim();
 
   const data = useMemo(() => {
-    const today = new Date();
+    const now = new Date();
     const within = (d: Date, days: number) => {
-      const diff = differenceInCalendarDays(d, today);
+      const diff = differenceInCalendarDays(d, now);
       return diff >= 0 && diff <= days;
     };
-    const billsDue = getMockBills(today)
-      .filter((b) => !b.paidOn && differenceInCalendarDays(b.due, today) <= 30)
+    const billsDue = getMockBills(now)
+      .filter((b) => !b.paidOn && differenceInCalendarDays(b.due, now) <= 30)
       .reduce((t, b) => t + b.amount, 0);
-    const openTasks = tasks.filter((t) => !t.done);
-    const next = getMockAppointments(today).sort(
+    const next = getMockAppointments(now).sort(
       (a, b) => a.when.getTime() - b.when.getTime(),
     )[0];
     const renewals =
-      getMockVehicles(today)
+      getMockVehicles(now)
         .flatMap((v) => v.renewals)
         .filter((r) => within(r.due, RENEWAL_HORIZON_DAYS)).length +
-      getMockDocuments(today).filter(
+      getMockDocuments(now).filter(
         (d) => d.expires && within(d.expires, RENEWAL_HORIZON_DAYS),
       ).length;
-    return { billsDue, tasksLeft: openTasks.length, next, renewals };
+    return {
+      billsDue,
+      tasksLeft: tasks.filter((t) => !t.done).length,
+      next,
+      renewals,
+    };
   }, [tasks]);
 
   // Stat numbers count up from zero, one tile after another.
   const billsDue = useCountUp(data.billsDue, 1000, 0);
   const tasksLeft = useCountUp(tasksLoading ? 0 : data.tasksLeft, 800, 80);
   const renewals = useCountUp(data.renewals, 800, 240);
-  const dueCount = cards.length;
+
+  const saveNote = (input: Partial<NoteInput>) =>
+    createNote({ title: '', content: '', pinned: false, ...input });
+  const Q = DASHBOARD_PAGE_TEXT.quickAdd;
 
   return (
     <PageContainer>
       <HeroBanner
         title={`${getGreeting()}${name ? `, ${name}` : ''}!`}
         subtitle={DASHBOARD_TEXT.subtitle(dueSoon.length)}
+        actions={
+          <>
+            <QuickAdd
+              startIcon={<AddRounded />}
+              onClick={() => setAdding('task')}
+            >
+              {Q.task}
+            </QuickAdd>
+            <QuickAdd
+              startIcon={<AddRounded />}
+              onClick={() => setAdding('expense')}
+            >
+              {Q.expense}
+            </QuickAdd>
+            <QuickAdd
+              startIcon={<AddRounded />}
+              onClick={() => setAdding('note')}
+            >
+              {Q.note}
+            </QuickAdd>
+          </>
+        }
       />
 
       <StatGrid>
@@ -165,48 +201,48 @@ export function Dashboard() {
         />
       </StatGrid>
 
-      <Section
-        title={
-          filter
-            ? DASHBOARD_PAGE_TEXT.filterTitles[filter]
-            : DASHBOARD_TEXT.dueSoonTitle
-        }
-        aside={
-          <AsideRow>
-            {dueCount > 0 && (
-              <CountBadge key={`${filter}-${dueCount}`}>{dueCount}</CountBadge>
-            )}
-            {filter && (
+      <Board>
+        <UpcomingPanel
+          // Keyed by filter, so switching replays the rows' slide-in.
+          key={filter ?? 'all'}
+          index={0}
+          title={
+            filter
+              ? DASHBOARD_PAGE_TEXT.filterTitles[filter]
+              : DASHBOARD_TEXT.dueSoonTitle
+          }
+          items={upcoming}
+          aside={
+            filter && (
               <FilterChip
                 label={DASHBOARD_PAGE_TEXT.showAll}
                 active={false}
                 onClick={() => setFilter(null)}
               />
-            )}
-          </AsideRow>
-        }
-      >
-        {cards.length === 0 ? (
-          <EmptyState
-            title={DASHBOARD_PAGE_TEXT.filterEmptyTitle}
-            message={DASHBOARD_PAGE_TEXT.filterEmptyMessage}
-          />
-        ) : (
-          // Keyed by filter, so switching replays the pour-in for the new set.
-          <SectionGrid min={220} key={filter ?? 'all'}>
-            {cards.map((item, index) => (
-              <DueCard
-                key={item.id}
-                index={index}
-                liquidHorizonDays={
-                  filter ? RENEWAL_HORIZON_DAYS : DUE_SOON_HORIZON_DAYS
-                }
-                {...item}
-              />
-            ))}
-          </SectionGrid>
-        )}
-      </Section>
+            )
+          }
+        />
+        <TodayPanel index={1} />
+        <BudgetPanel index={2} />
+        <NotesPanel index={3} />
+      </Board>
+
+      <TaskDialog
+        open={adding === 'task'}
+        onClose={closeDialog}
+        onSave={createTask}
+      />
+      <ExpenseDialog
+        open={adding === 'expense'}
+        onClose={closeDialog}
+        onSave={createExpense}
+        onDelete={removeExpense}
+      />
+      <NoteEditorDialog
+        open={adding === 'note'}
+        onClose={closeDialog}
+        onSave={saveNote}
+      />
     </PageContainer>
   );
 }

@@ -36,6 +36,10 @@ export class TaskEntity {
   @Column({ type: 'boolean', default: false })
   done!: boolean;
 
+  /** The dueOn a reminder email was sent for; a new due date re-arms it. */
+  @Column({ type: 'date', nullable: true, select: false })
+  reminderSentFor!: string | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 

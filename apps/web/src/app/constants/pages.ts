@@ -1,3 +1,5 @@
+import { formatCurrency } from '@life-ledger/shared-utils';
+
 export const DASHBOARD_PAGE_TEXT = {
   statBillsDue: 'Bills due this month',
   statTasksLeft: 'Tasks to do',
@@ -15,6 +17,37 @@ export const DASHBOARD_PAGE_TEXT = {
   filterEmptyTitle: 'Nothing here',
   filterEmptyMessage:
     'Nothing in this group is coming up. Ledgie checked twice.',
+  viewAll: 'View all',
+  noDate: 'No date',
+  noDueLabel: 'Anytime',
+  more: (n: number) => `+${n} more`,
+  showLess: 'Show less',
+  quickAdd: { task: 'Task', expense: 'Expense', note: 'Note' },
+  today: {
+    title: 'Today',
+    tickAria: (title: string) => `Mark "${title}" as done`,
+    clearNext: 'Nothing due today. Next up:',
+    clearAll: 'Nothing due today.',
+    emptyTitle: 'All clear',
+    emptyMessage: 'No open tasks with a date. Enjoy the quiet.',
+  },
+  budget: {
+    title: (month: string) => `${month} spending`,
+    used: 'of budget',
+    ringAria: (pct: number | null) =>
+      pct === null ? 'No budget set' : `${pct}% of budget used`,
+    left: (n: number) => `${formatCurrency(Math.round(n))} left to spend`,
+    over: (n: number) => `${formatCurrency(Math.round(-n))} over budget`,
+    noBudget: 'No budget set for this month',
+    empty: 'No spending yet this month.',
+  },
+  notes: {
+    title: 'Notes',
+    untitled: 'Untitled',
+    pinned: 'Pinned',
+    emptyTitle: 'No notes yet',
+    emptyMessage: 'Jot something down with the Note button above.',
+  },
 };
 
 export const BILLS_TEXT = {
@@ -207,4 +240,54 @@ export const SETTINGS_TEXT = {
   resetButton: 'Reset',
   resetDone: 'All back to default.',
   signOff: 'Ledgie is keeping an eye on things for you.',
+};
+
+/** Copy for modules still being built, keyed by route. */
+export const WORKBENCH_TEXT = {
+  chip: 'On the workbench',
+  title: (name: string) => `${name} is on the workbench`,
+  buildingTitle: 'What Ledgie is building',
+  back: 'Back to home',
+  meanwhile: 'Meanwhile, your tasks and expenses are ready to go.',
+  modules: {
+    '/bills': {
+      pitch:
+        'Every bill, its due date and its amount, so late fees never sneak up.',
+      features: [
+        'All your bills and due dates in one list',
+        'Mark a bill paid in one tap',
+        'Subscriptions tracked month to month',
+        'A nudge a few days before each due date',
+      ],
+    },
+    '/documents': {
+      pitch:
+        'IDs, policies and certificates in one safe place, with expiry dates watched for you.',
+      features: [
+        'Upload IDs, policies and certificates',
+        'Expiry tracking for passport, licence and more',
+        'Find any document in seconds',
+        'Reminders well before something expires',
+      ],
+    },
+    '/vehicles': {
+      pitch:
+        'Insurance, pollution checks and services for every vehicle you own.',
+      features: [
+        'Insurance, PUC and service renewals',
+        'Service history and odometer log',
+        'Fuel and maintenance spend',
+        'Reminders before each renewal',
+      ],
+    },
+    '/health': {
+      pitch: 'Appointments, checkups and medicines for you and your family.',
+      features: [
+        'Doctor appointments and yearly checkups',
+        'Medicines and refill reminders',
+        'A profile for each family member',
+        'Reports and prescriptions in one place',
+      ],
+    },
+  } as Record<string, { pitch: string; features: string[] }>,
 };

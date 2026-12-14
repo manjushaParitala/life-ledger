@@ -14,6 +14,11 @@ export const COMING_SOON_TEXT = {
   notFoundTitle: 'Page not found',
 };
 
+export const NAV_TEXT = {
+  inTheWorks: 'In the works',
+  soon: 'Soon',
+};
+
 export const A11Y_TEXT = {
   openMenu: 'Open menu',
   notifications: 'Notifications',
