@@ -24,3 +24,12 @@ export function useBudget(month: string) {
     save: (input: BudgetInput) => save.mutateAsync(input),
   };
 }
+
+/** Saved / overspent per month. Refetches each time it's shown, so it never lags new expenses. */
+export function useBudgetHistory(current: string) {
+  return useQuery({
+    queryKey: [...BUDGET_QUERY_KEY, 'history', current],
+    queryFn: () => budgetsApi.history(current),
+    refetchOnMount: 'always',
+  });
+}

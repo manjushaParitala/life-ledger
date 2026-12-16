@@ -19,3 +19,17 @@ export interface BudgetInput {
 }
 
 export const BUDGET_AMOUNT_MAX = 100_000_000;
+
+/** One month in the savings history. */
+export interface BudgetMonthSummary {
+  /** 'YYYY-MM' */
+  month: string;
+  /** null = no budget for that month. */
+  budget: number | null;
+  spent: number;
+  /** budget - spent; negative = overspent. null when there's no budget. */
+  saved: number | null;
+}
+
+/** How far back the savings history goes. */
+export const BUDGET_HISTORY_MONTHS = 24;

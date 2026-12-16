@@ -41,6 +41,7 @@ import { useBudget } from '../../hooks/useBudget';
 import { useCountUp } from '../../hooks/useCountUp';
 import { BudgetDialog } from './components/BudgetDialog';
 import { ExpenseDialog } from './components/ExpenseDialog';
+import { SavingsDialog } from './components/SavingsDialog';
 import {
   Amount,
   Bar,
@@ -85,6 +86,7 @@ export function Expenses() {
     save: saveBudget,
   } = useBudget(month);
   const [budgetOpen, setBudgetOpen] = useState(false);
+  const [savingsOpen, setSavingsOpen] = useState(false);
 
   const isCurrentMonth = month === monthKey(new Date());
   const monthName = format(monthDate(month), 'MMMM yyyy');
@@ -212,6 +214,8 @@ export function Expenses() {
               icon={<SavingsRounded />}
               value={formatCurrency(Math.round(shownLeft))}
               label={EXPENSES_TEXT.statLeft}
+              onClick={() => setSavingsOpen(true)}
+              ariaLabel={EXPENSES_TEXT.historyAria}
             />
           ) : (
             <StatTile
@@ -220,6 +224,8 @@ export function Expenses() {
               icon={<WarningAmberRounded />}
               value={formatCurrency(Math.round(shownLeft))}
               label={EXPENSES_TEXT.statOver}
+              onClick={() => setSavingsOpen(true)}
+              ariaLabel={EXPENSES_TEXT.historyAria}
             />
           )}
           <StatTile
@@ -234,7 +240,7 @@ export function Expenses() {
             tint="skySoft"
             icon={<ReceiptRounded />}
             value={String(expenses.length)}
-            label={EXPENSES_TEXT.statCount}
+            label={EXPENSES_TEXT.statCount(expenses.length)}
           />
         </StatGrid>
       )}
@@ -359,6 +365,11 @@ export function Expenses() {
         onClose={() => setDialog((d) => ({ ...d, open: false }))}
         onSave={handleSave}
         onDelete={remove}
+      />
+      <SavingsDialog
+        open={savingsOpen}
+        current={monthKey(new Date())}
+        onClose={() => setSavingsOpen(false)}
       />
       <BudgetDialog
         open={budgetOpen}
