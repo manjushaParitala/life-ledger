@@ -94,6 +94,17 @@ export const FilterChip = styled(Chip, {
   },
 }));
 
+/** Filters stay on one line; on a narrow screen the row scrolls sideways. */
+export const ChipRow = styled('div')(({ theme }) => ({
+  display: 'flex',
+  gap: theme.spacing(1),
+  flexWrap: 'nowrap',
+  overflowX: 'auto',
+  padding: 4, // room for outlines and shadows
+  scrollbarWidth: 'none',
+  '& > *': { flexShrink: 0 },
+}));
+
 /** CSS-columns masonry: notes of different heights pack like a pinboard. */
 export const Board = styled('div')(({ theme }) => ({
   columnGap: theme.spacing(2),

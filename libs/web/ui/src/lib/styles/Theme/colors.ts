@@ -1,3 +1,8 @@
+// Accents are shared with the API, which validates saved settings against them.
+import { ACCENT_COLORS, type AccentColor } from '@life-ledger/shared-types';
+
+export { ACCENT_COLORS, type AccentColor };
+
 // Pastel tokens. Status colours carry meaning across the app:
 // mint = paid/done, peach = due soon, rose = overdue, sky = info.
 export const pastel = {
@@ -54,16 +59,6 @@ export const darkPastel: PastelPalette = {
 const ON_PASTEL = pastel.ink;
 
 export type ColorMode = 'light' | 'dark';
-
-/** Pastels that can lead the UI (buttons, active nav, focus rings). */
-export const ACCENT_COLORS = [
-  'lavender',
-  'mint',
-  'peach',
-  'rose',
-  'sky',
-] as const;
-export type AccentColor = (typeof ACCENT_COLORS)[number];
 
 export const buildColors = (
   mode: ColorMode,

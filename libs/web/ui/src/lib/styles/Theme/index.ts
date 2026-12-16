@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 import { buildColors, type AccentColor, type ColorMode } from './colors';
-import { typography } from './typography';
+import { FONT_FAMILIES, typography, type FontFamilyKey } from './typography';
 import { components } from './components';
 import './themeAugmentation';
 
@@ -13,13 +13,25 @@ export type {
   PastelPalette,
 } from './colors';
 export * from './animations';
+export { FONT_FAMILIES, type FontFamilyKey } from './typography';
 
 /** The app theme for one colour mode; every component reads colours from it. */
-export const createAppTheme = (mode: ColorMode, accent?: AccentColor) =>
+export const createAppTheme = (
+  mode: ColorMode,
+  accent?: AccentColor,
+  {
+    font,
+  }: {
+    /** Typeface override; defaults to Nunito. */
+    font?: FontFamilyKey;
+  } = {},
+) =>
   createTheme({
     palette: buildColors(mode, accent),
     shape: { borderRadius: 16 },
-    typography,
+    typography: font
+      ? { ...typography, fontFamily: FONT_FAMILIES[font] }
+      : typography,
     components,
   });
 

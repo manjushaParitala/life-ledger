@@ -5,11 +5,12 @@ import {
   getDueSoon,
   type DueItem,
 } from '../mock-data/dueSoon';
+import { SHOW_SAMPLE_DATA } from '../constants';
 import { useTasks } from './useTasks';
 
 /**
  * Everything due across the app, soonest first: open tasks from the API plus
- * bills, renewals, expiries and appointments (still mock data). Home's
+ * bills, renewals, expiries and appointments (sample data, if SHOW_SAMPLE_DATA). Home's
  * "Due soon" and the notification bell both read from here.
  */
 export function useDueItems(horizonDays = DUE_SOON_HORIZON_DAYS): {
@@ -29,7 +30,8 @@ export function useDueItems(horizonDays = DUE_SOON_HORIZON_DAYS): {
         due: parseISO(t.dueOn as string),
       }))
       .filter((i) => differenceInCalendarDays(i.due, today) <= horizonDays);
-    return [...getDueSoon(today, horizonDays), ...taskItems].sort(
+    const samples = SHOW_SAMPLE_DATA ? getDueSoon(today, horizonDays) : [];
+    return [...samples, ...taskItems].sort(
       (a, b) => a.due.getTime() - b.due.getTime(),
     );
   }, [tasks, horizonDays]);

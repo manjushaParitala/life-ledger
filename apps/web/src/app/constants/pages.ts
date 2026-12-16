@@ -1,17 +1,15 @@
 import { formatCurrency } from '@life-ledger/shared-utils';
 
 export const DASHBOARD_PAGE_TEXT = {
-  statBillsDue: 'Bills due this month',
   statTasksLeft: 'Tasks to do',
-  statNextVisit: 'Next appointment',
-  statExpiring: 'Renewals in 30 days',
-  none: 'None',
+  statOverdue: 'Overdue',
+  statSpent: 'Spent this month',
+  statNotes: 'Notes',
   filterAria: (label: string) => `Show only: ${label}`,
+  openAria: (label: string) => `Open ${label}`,
   filterTitles: {
-    bills: 'Bills due this month',
     tasks: 'Tasks to do',
-    health: 'Appointments & checkups',
-    renewals: 'Renewals in 30 days',
+    overdue: 'Overdue tasks',
   },
   showAll: 'Show all',
   filterEmptyTitle: 'Nothing here',
@@ -214,6 +212,15 @@ export const SETTINGS_TEXT = {
     dark: { label: 'Dark', hint: 'Easy on the eyes at night' },
     system: { label: 'System', hint: 'Follows your device' },
   },
+  fontStyleLabel: 'Font style',
+  fontStyles: {
+    handwritten: { label: 'Handwritten', sample: 'Aa' },
+    rounded: { label: 'Rounded', sample: 'Aa' },
+    figtree: { label: 'Figtree', sample: 'Aa' },
+    neat: { label: 'Neat', sample: 'Aa' },
+  },
+  fontSizeLabel: 'Text size',
+  fontSizes: { small: 'Small', medium: 'Medium', large: 'Large' },
   accentLabel: 'Accent colour',
   accents: {
     lavender: 'Lavender',

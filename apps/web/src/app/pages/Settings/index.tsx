@@ -20,8 +20,10 @@ import ReceiptRounded from '@mui/icons-material/ReceiptRounded';
 import SettingsBrightnessRounded from '@mui/icons-material/SettingsBrightnessRounded';
 import StickyNote2Rounded from '@mui/icons-material/StickyNote2Rounded';
 import WifiTetheringRounded from '@mui/icons-material/WifiTetheringRounded';
+import { FONT_SIZES, FONT_STYLES } from '@life-ledger/shared-types';
 import {
   ACCENT_COLORS,
+  FONT_FAMILIES,
   Mascot,
   PageContainer,
   PageHeader,
@@ -52,6 +54,10 @@ import {
   DataRow,
   ExportButton,
   Feedback,
+  FontGrid,
+  FontName,
+  FontOption,
+  FontSample,
   Greeting,
   Hero,
   HeroHint,
@@ -289,6 +295,58 @@ export function Settings() {
               );
             })}
           </ThemeGrid>
+
+          <SubLabel id="font-style-label">
+            {SETTINGS_TEXT.fontStyleLabel}
+          </SubLabel>
+          <FontGrid role="radiogroup" aria-labelledby="font-style-label">
+            {FONT_STYLES.map((fontStyle) => {
+              const selected = settings.fontStyle === fontStyle;
+              const text = SETTINGS_TEXT.fontStyles[fontStyle];
+              return (
+                <FontOption
+                  key={fontStyle}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  selected={selected}
+                  onClick={() => update({ fontStyle })}
+                >
+                  <FontSample
+                    style={{
+                      fontFamily: FONT_FAMILIES[fontStyle],
+                      fontSize: 26,
+                    }}
+                  >
+                    {text.sample}
+                  </FontSample>
+                  <FontName>{text.label}</FontName>
+                </FontOption>
+              );
+            })}
+          </FontGrid>
+
+          <SubLabel id="font-size-label">
+            {SETTINGS_TEXT.fontSizeLabel}
+          </SubLabel>
+          <FontGrid role="radiogroup" aria-labelledby="font-size-label">
+            {FONT_SIZES.map((fontSize, i) => {
+              const selected = settings.fontSize === fontSize;
+              return (
+                <FontOption
+                  key={fontSize}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  selected={selected}
+                  onClick={() => update({ fontSize })}
+                >
+                  <FontSample style={{ fontSize: 16 + i * 5 }}>A</FontSample>
+                  <FontName>{SETTINGS_TEXT.fontSizes[fontSize]}</FontName>
+                </FontOption>
+              );
+            })}
+          </FontGrid>
 
           <SubLabel id="accent-label">{SETTINGS_TEXT.accentLabel}</SubLabel>
           <Swatches role="radiogroup" aria-labelledby="accent-label">

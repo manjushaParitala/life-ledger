@@ -13,6 +13,7 @@ import { NoteEditorDialog } from './components/NoteEditorDialog';
 import { NoteSkeletons } from './components/NoteSkeleton';
 import {
   Board,
+  ChipRow,
   FilterChip,
   Header,
   Heading,
@@ -142,14 +143,16 @@ export function Notes() {
               <SearchRounded fontSize="small" />
             </SearchButton>
           </SearchBox>
-          {FILTERS.map((f) => (
-            <FilterChip
-              key={f.key}
-              label={f.label}
-              active={filter === f.key}
-              onClick={() => setFilter(f.key)}
-            />
-          ))}
+          <ChipRow>
+            {FILTERS.map((f) => (
+              <FilterChip
+                key={f.key}
+                label={f.label}
+                active={filter === f.key}
+                onClick={() => setFilter(f.key)}
+              />
+            ))}
+          </ChipRow>
         </Toolbar>
       )}
 

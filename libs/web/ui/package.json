@@ -20,6 +20,7 @@
     "name": "ui"
   },
   "dependencies": {
-    "@life-ledger/shared-utils": "*"
+    "@life-ledger/shared-utils": "*",
+    "@life-ledger/shared-types": "*"
   }
 }

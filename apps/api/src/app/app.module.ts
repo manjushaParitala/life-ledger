@@ -9,6 +9,7 @@ import { BudgetsModule } from './budgets/budgets.module';
 import { TasksModule } from './tasks/tasks.module';
 import { RemindersModule } from './reminders/reminders.module';
 import { VoiceModule } from './voice/voice.module';
+import { SettingsModule } from './settings/settings.module';
 import { ENV_FILES, validateEnv } from './config/env';
 
 @Module({
@@ -40,6 +41,7 @@ import { ENV_FILES, validateEnv } from './config/env';
     ScheduleModule.forRoot(),
     RemindersModule,
     VoiceModule,
+    SettingsModule,
   ],
 })
 export class AppModule {}

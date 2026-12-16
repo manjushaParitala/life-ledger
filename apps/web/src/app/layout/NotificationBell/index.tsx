@@ -11,6 +11,8 @@ import {
 } from '@life-ledger/shared-utils';
 import { A11Y_TEXT, BELL_TEXT, NAV_ITEMS, ROUTES } from '../../constants';
 import { useDueItems } from '../../hooks/useDueItems';
+import { useSettings } from '../../settings/SettingsContext';
+import { SEEN_ALERTS_MAX } from '@life-ledger/shared-types';
 import type { DueItem } from '../../mock-data/dueSoon';
 import {
   BellButton,
@@ -36,19 +38,9 @@ import {
 /** Anything overdue or due within this many days rings the bell. */
 const BELL_WINDOW_DAYS = 3;
 const GROUPS: Exclude<DueStatus, 'upcoming'>[] = ['overdue', 'today', 'soon'];
-const SEEN_KEY = 'life-ledger:seen-alerts';
 
 /** An alert is "seen" per item and due date, so a moved date rings again. */
 const alertKey = (i: DueItem) => `${i.id}@${formatDate(i.due)}`;
-
-const loadSeen = (): string[] => {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]');
-    return Array.isArray(raw) ? raw.filter((k) => typeof k === 'string') : [];
-  } catch {
-    return [];
-  }
-};
 
 /** Nav entry for a category, for its icon, tint and page. */
 const navFor = (category: string) =>
@@ -58,7 +50,8 @@ export function NotificationBell() {
   const navigate = useNavigate();
   const { items, isLoading } = useDueItems();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [seen, setSeen] = useState<string[]>(loadSeen);
+  const { settings, update, ready } = useSettings();
+  const seen = settings.seenAlerts;
 
   const urgent = useMemo(() => {
     const now = new Date();
@@ -72,17 +65,20 @@ export function NotificationBell() {
 
   const unseen = urgent.filter(({ item }) => !seen.includes(alertKey(item)));
 
-  // Keep only keys for alerts that still exist, so storage doesn't grow forever.
-  // Wait for tasks to load, or their keys would be dropped as "gone".
+  // Forget keys for alerts that are gone, so the saved list doesn't grow forever.
+  // Wait for tasks and settings, or live keys would be dropped as "gone".
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || !ready) return;
     const live = new Set(urgent.map(({ item }) => alertKey(item)));
     const kept = seen.filter((k) => live.has(k));
-    localStorage.setItem(SEEN_KEY, JSON.stringify(kept));
-  }, [seen, urgent, isLoading]);
+    if (kept.length !== seen.length) update({ seenAlerts: kept });
+  }, [seen, urgent, isLoading, ready, update]);
 
-  const markSeen = (keys: string[]) =>
-    setSeen((s) => [...new Set([...s, ...keys])]);
+  const markSeen = (keys: string[]) => {
+    const next = [...new Set([...seen, ...keys])];
+    if (next.length !== seen.length)
+      update({ seenAlerts: next.slice(-SEEN_ALERTS_MAX) });
+  };
 
   const close = () => setAnchor(null);
   const go = (path: string, item?: DueItem) => {

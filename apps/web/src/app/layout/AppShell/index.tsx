@@ -99,7 +99,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
       </MobileDrawer>
       <DesktopDrawer variant="permanent">{nav}</DesktopDrawer>
 
-      <Main>
+      <Main data-zoom>
         <TopBar position="sticky">
           <Toolbar>
             <TopBarLogo

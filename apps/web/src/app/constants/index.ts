@@ -1,5 +1,11 @@
 export * from './navigation';
 
+/**
+ * Bills, documents, vehicles and health are still sample data. Off: the bell
+ * and Home show only real tasks. Turn on to demo the unbuilt modules.
+ */
+export const SHOW_SAMPLE_DATA = false;
+
 export const APP_NAME_PREFIX = 'Life';
 export const APP_NAME_SUFFIX = 'Ledger';
 

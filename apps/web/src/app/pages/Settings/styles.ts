@@ -472,3 +472,44 @@ export const ResetButton = styled(Button)(({ theme }) => ({
     borderColor: theme.palette.pastel.rose,
   },
 }));
+
+export const FontGrid = styled('div')(({ theme }) => ({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))',
+  gap: theme.spacing(1.25),
+}));
+
+/** One typeface or size choice; the sample is set in that face/size. */
+export const FontOption = styled('button', {
+  shouldForwardProp: (p) => p !== 'selected',
+})<{ selected: boolean }>(({ theme, selected }) => ({
+  display: 'grid',
+  justifyItems: 'center',
+  gap: 2,
+  padding: theme.spacing(1.25, 1),
+  cursor: 'pointer',
+  font: 'inherit',
+  color: theme.palette.text.primary,
+  borderRadius: radius(theme, 0.875),
+  border: `2px solid ${selected ? theme.palette.primary.main : theme.palette.divider}`,
+  backgroundColor: selected
+    ? alpha(theme.palette.primary.main, 0.12)
+    : theme.palette.background.paper,
+  transition: 'border-color .2s, background-color .2s, transform .2s',
+  '&:hover': { transform: 'translateY(-2px)' },
+  '&:focus-visible': {
+    outline: `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: 2,
+  },
+}));
+
+export const FontSample = styled('span')({
+  fontWeight: 700,
+  lineHeight: 1.1,
+});
+
+export const FontName = styled('span')(({ theme }) => ({
+  fontSize: 12,
+  fontWeight: 700,
+  color: theme.palette.text.secondary,
+}));

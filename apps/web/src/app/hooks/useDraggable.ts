@@ -27,30 +27,45 @@ const clamp = (
   ),
 });
 
-const load = (key: string): Point | null => {
-  try {
-    const p = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return typeof p?.x === 'number' && typeof p?.y === 'number' ? p : null;
-  } catch {
-    return null;
-  }
-};
-
 /**
  * Drag a fixed-position element anywhere on screen with mouse or touch.
  * On release it snaps to the nearer side, like a chat bubble, and the spot
- * is remembered. A drag never counts as a click. `topInset` keeps it below
+ * goes to `onSave` (the caller stores it; `saved` hands it back later). A drag never counts as a click. `topInset` keeps it below
  * a fixed header (e.g. the app bar) so it can't slide underneath.
  */
 export function useDraggable(
-  storageKey: string,
   size: number,
-  { margin = 24, topInset = 0 }: { margin?: number; topInset?: number } = {},
+  {
+    saved = null,
+    onSave,
+    margin = 24,
+    topInset = 0,
+  }: {
+    /** Where it was left last time; null = the stylesheet's default corner. */
+    saved?: Point | null;
+    onSave?: (p: Point) => void;
+    margin?: number;
+    topInset?: number;
+  } = {},
 ) {
-  const [pos, setPos] = useState<Point | null>(() => load(storageKey));
+  const [pos, setPos] = useState<Point | null>(null);
+  const posRef = useRef<Point | null>(null);
+  posRef.current = pos;
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ pointer: Point; origin: Point } | null>(null);
   const moved = useRef(false);
+
+  // Saved spot arrives (or changes elsewhere): move there, unless mid-drag.
+  const savedX = saved?.x;
+  const savedY = saved?.y;
+  useEffect(() => {
+    if (start.current) return;
+    setPos(
+      savedX === undefined || savedY === undefined
+        ? null
+        : clamp({ x: savedX, y: savedY }, size, margin, topInset),
+    );
+  }, [savedX, savedY, size, margin, topInset]);
 
   // Keep it on screen when the window shrinks.
   useEffect(() => {
@@ -100,20 +115,20 @@ export function useDraggable(
       e.currentTarget.releasePointerCapture(e.pointerId);
       if (!moved.current) return;
       setDragging(false);
-      setPos((p) => {
-        if (!p) return p;
-        const left = p.x + size / 2 < window.innerWidth / 2;
-        const snapped = clamp(
-          { x: left ? margin : window.innerWidth, y: p.y },
-          size,
-          margin,
-          topInset,
-        );
-        localStorage.setItem(storageKey, JSON.stringify(snapped));
-        return snapped;
-      });
+      const p = posRef.current;
+      if (!p) return;
+      const left = p.x + size / 2 < window.innerWidth / 2;
+      const snapped = clamp(
+        { x: left ? margin : window.innerWidth, y: p.y },
+        size,
+        margin,
+        topInset,
+      );
+      const rounded = { x: Math.round(snapped.x), y: Math.round(snapped.y) };
+      setPos(rounded);
+      onSave?.(rounded);
     },
-    [size, margin, topInset, storageKey],
+    [size, margin, topInset, onSave],
   );
 
   /** Wrap the element's onClick: ignores the click a drag ends with. */

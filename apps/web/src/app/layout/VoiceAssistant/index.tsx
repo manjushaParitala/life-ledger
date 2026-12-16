@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { isAxiosError } from 'axios';
 import { format } from 'date-fns';
 import { Button, CircularProgress, IconButton, TextField } from '@mui/material';
@@ -16,6 +16,7 @@ import { VOICE_TEXT_MAX } from '@life-ledger/shared-types';
 import { VOICE_TEXT } from '../../constants';
 import { useSpeech } from '../../hooks/useSpeech';
 import { useDraggable } from '../../hooks/useDraggable';
+import { useSettings } from '../../settings/SettingsContext';
 import { useTasks } from '../../hooks/useTasks';
 import { useNotes } from '../../hooks/useNotes';
 import { useExpenses } from '../../hooks/useExpenses';
@@ -65,7 +66,14 @@ const errorMessage = (err: unknown) => {
  */
 export function VoiceAssistant() {
   const speech = useSpeech();
-  const drag = useDraggable('life-ledger:voice-fab', FAB_SIZE, {
+  const { settings, update } = useSettings();
+  const saveFab = useCallback(
+    (voiceFab: { x: number; y: number }) => update({ voiceFab }),
+    [update],
+  );
+  const drag = useDraggable(FAB_SIZE, {
+    saved: settings.voiceFab,
+    onSave: saveFab,
     topInset: APP_BAR_HEIGHT,
   });
   const [open, setOpen] = useState(false);

@@ -1,15 +1,11 @@
 import { useMemo, useState } from 'react';
-import {
-  differenceInCalendarDays,
-  format,
-  formatDistanceToNowStrict,
-  parseISO,
-} from 'date-fns';
+import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import AddRounded from '@mui/icons-material/AddRounded';
-import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
 import CheckCircleRounded from '@mui/icons-material/CheckCircleRounded';
-import EventAvailableRounded from '@mui/icons-material/EventAvailableRounded';
-import HourglassBottomRounded from '@mui/icons-material/HourglassBottomRounded';
+import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded';
+import AccountBalanceWalletRounded from '@mui/icons-material/AccountBalanceWalletRounded';
+import StickyNote2Rounded from '@mui/icons-material/StickyNote2Rounded';
+import { useNavigate } from 'react-router-dom';
 import {
   FilterChip,
   HeroBanner,
@@ -20,15 +16,12 @@ import {
 import { formatCurrency, getGreeting } from '@life-ledger/shared-utils';
 import type { NoteInput } from '@life-ledger/shared-types';
 import { DASHBOARD_PAGE_TEXT, DASHBOARD_TEXT } from '../../constants';
-import { getMockBills } from '../../mock-data/bills';
-import { getMockDocuments } from '../../mock-data/documents';
-import { getMockAppointments } from '../../mock-data/health';
-import { getMockVehicles } from '../../mock-data/vehicles';
 import { useTasks } from '../../hooks/useTasks';
 import { useNotes } from '../../hooks/useNotes';
 import { useExpenses } from '../../hooks/useExpenses';
 import { useDueItems } from '../../hooks/useDueItems';
-import { DUE_SOON_HORIZON_DAYS, type DueItem } from '../../mock-data/dueSoon';
+import { DUE_SOON_HORIZON_DAYS } from '../../mock-data/dueSoon';
+import { ROUTES } from '../../constants/navigation';
 import { useCountUp } from '../../hooks/useCountUp';
 import { useSettings } from '../../settings/SettingsContext';
 import { TaskDialog } from '../Tasks/components/TaskDialog';
@@ -40,30 +33,22 @@ import { TodayPanel } from './components/TodayPanel';
 import { UpcomingPanel, type UpcomingItem } from './components/UpcomingPanel';
 import { Board, QuickAdd } from './styles';
 
-const RENEWAL_HORIZON_DAYS = 30;
-
 /** Which stat tile is filtering the Upcoming panel, if any. */
-type StatFilter = 'bills' | 'tasks' | 'health' | 'renewals';
+type StatFilter = 'tasks' | 'overdue';
 type Adding = 'task' | 'expense' | 'note' | null;
 
-/** Items each tile shows (Tasks is built from the task list instead). */
-const FILTER_MATCH: Record<
-  Exclude<StatFilter, 'tasks'>,
-  (item: DueItem, days: number) => boolean
-> = {
-  bills: (i) => i.category === 'Bills',
-  health: (i) => i.category === 'Health',
-  renewals: (i, days) =>
-    (i.category === 'Vehicles' || i.category === 'Documents') && days >= 0,
-};
-
 export function Dashboard() {
-  // Tasks, notes and expenses come from the API; the rest is still mock.
   const { tasks, isLoading: tasksLoading, create: createTask } = useTasks();
-  const { create: createNote } = useNotes();
+  const { notes, isLoading: notesLoading, create: createNote } = useNotes();
   const month = format(new Date(), 'yyyy-MM');
-  const { create: createExpense, remove: removeExpense } = useExpenses(month);
-  const { items: monthDue } = useDueItems(RENEWAL_HORIZON_DAYS);
+  const {
+    expenses,
+    isLoading: expensesLoading,
+    create: createExpense,
+    remove: removeExpense,
+  } = useExpenses(month);
+  const { items: dueItems } = useDueItems();
+  const navigate = useNavigate();
   const [filter, setFilter] = useState<StatFilter | null>(null);
   const [adding, setAdding] = useState<Adding>(null);
   const closeDialog = () => setAdding(null);
@@ -71,7 +56,7 @@ export function Dashboard() {
 
   const today = new Date();
   const daysTo = (d: Date) => differenceInCalendarDays(d, today);
-  const dueSoon = monthDue.filter(
+  const dueSoon = dueItems.filter(
     (i) => daysTo(i.due) <= DUE_SOON_HORIZON_DAYS,
   );
   // "Tasks to do" counts every open task, so it lists them all: dated first.
@@ -86,10 +71,10 @@ export function Dashboard() {
     .sort(
       (a, b) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity),
     );
+  const overdueItems = openTaskItems.filter((i) => i.due && daysTo(i.due) < 0);
   let upcoming: UpcomingItem[] = dueSoon;
   if (filter === 'tasks') upcoming = openTaskItems;
-  else if (filter)
-    upcoming = monthDue.filter((i) => FILTER_MATCH[filter](i, daysTo(i.due)));
+  else if (filter === 'overdue') upcoming = overdueItems;
 
   const tileProps = (f: StatFilter, label: string) => ({
     active: filter === f,
@@ -97,37 +82,16 @@ export function Dashboard() {
     ariaLabel: DASHBOARD_PAGE_TEXT.filterAria(label),
   });
 
-  const data = useMemo(() => {
-    const now = new Date();
-    const within = (d: Date, days: number) => {
-      const diff = differenceInCalendarDays(d, now);
-      return diff >= 0 && diff <= days;
-    };
-    const billsDue = getMockBills(now)
-      .filter((b) => !b.paidOn && differenceInCalendarDays(b.due, now) <= 30)
-      .reduce((t, b) => t + b.amount, 0);
-    const next = getMockAppointments(now).sort(
-      (a, b) => a.when.getTime() - b.when.getTime(),
-    )[0];
-    const renewals =
-      getMockVehicles(now)
-        .flatMap((v) => v.renewals)
-        .filter((r) => within(r.due, RENEWAL_HORIZON_DAYS)).length +
-      getMockDocuments(now).filter(
-        (d) => d.expires && within(d.expires, RENEWAL_HORIZON_DAYS),
-      ).length;
-    return {
-      billsDue,
-      tasksLeft: tasks.filter((t) => !t.done).length,
-      next,
-      renewals,
-    };
-  }, [tasks]);
+  const spentTotal = useMemo(
+    () => expenses.reduce((t, e) => t + e.amount, 0),
+    [expenses],
+  );
 
   // Stat numbers count up from zero, one tile after another.
-  const billsDue = useCountUp(data.billsDue, 1000, 0);
-  const tasksLeft = useCountUp(tasksLoading ? 0 : data.tasksLeft, 800, 80);
-  const renewals = useCountUp(data.renewals, 800, 240);
+  const tasksLeft = useCountUp(tasksLoading ? 0 : openTaskItems.length, 800, 0);
+  const overdue = useCountUp(tasksLoading ? 0 : overdueItems.length, 800, 80);
+  const spent = useCountUp(expensesLoading ? 0 : spentTotal, 1000, 160);
+  const noteCount = useCountUp(notesLoading ? 0 : notes.length, 800, 240);
 
   const saveNote = (input: Partial<NoteInput>) =>
     createNote({ title: '', content: '', pinned: false, ...input });
@@ -165,14 +129,6 @@ export function Dashboard() {
       <StatGrid>
         <StatTile
           index={0}
-          tint="peachSoft"
-          icon={<ReceiptLongRounded />}
-          value={formatCurrency(Math.round(billsDue))}
-          label={DASHBOARD_PAGE_TEXT.statBillsDue}
-          {...tileProps('bills', DASHBOARD_PAGE_TEXT.statBillsDue)}
-        />
-        <StatTile
-          index={1}
           tint="mintSoft"
           icon={<CheckCircleRounded />}
           value={tasksLoading ? '–' : String(Math.round(tasksLeft))}
@@ -180,24 +136,34 @@ export function Dashboard() {
           {...tileProps('tasks', DASHBOARD_PAGE_TEXT.statTasksLeft)}
         />
         <StatTile
-          index={2}
+          index={1}
           tint="roseSoft"
-          icon={<EventAvailableRounded />}
-          value={
-            data.next
-              ? formatDistanceToNowStrict(data.next.when, { addSuffix: true })
-              : DASHBOARD_PAGE_TEXT.none
-          }
-          label={DASHBOARD_PAGE_TEXT.statNextVisit}
-          {...tileProps('health', DASHBOARD_PAGE_TEXT.statNextVisit)}
+          icon={<ErrorOutlineRounded />}
+          value={tasksLoading ? '–' : String(Math.round(overdue))}
+          label={DASHBOARD_PAGE_TEXT.statOverdue}
+          {...tileProps('overdue', DASHBOARD_PAGE_TEXT.statOverdue)}
+        />
+        <StatTile
+          index={2}
+          tint="lavenderSoft"
+          icon={<AccountBalanceWalletRounded />}
+          value={expensesLoading ? '–' : formatCurrency(Math.round(spent))}
+          label={DASHBOARD_PAGE_TEXT.statSpent}
+          onClick={() => navigate(ROUTES.expenses)}
+          ariaLabel={DASHBOARD_PAGE_TEXT.openAria(
+            DASHBOARD_PAGE_TEXT.statSpent,
+          )}
         />
         <StatTile
           index={3}
-          tint="skySoft"
-          icon={<HourglassBottomRounded />}
-          value={String(Math.round(renewals))}
-          label={DASHBOARD_PAGE_TEXT.statExpiring}
-          {...tileProps('renewals', DASHBOARD_PAGE_TEXT.statExpiring)}
+          tint="butterSoft"
+          icon={<StickyNote2Rounded />}
+          value={notesLoading ? '–' : String(Math.round(noteCount))}
+          label={DASHBOARD_PAGE_TEXT.statNotes}
+          onClick={() => navigate(ROUTES.notes)}
+          ariaLabel={DASHBOARD_PAGE_TEXT.openAria(
+            DASHBOARD_PAGE_TEXT.statNotes,
+          )}
         />
       </StatGrid>
 
