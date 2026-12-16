@@ -69,6 +69,8 @@ export interface ExpenseDialogProps {
   onClose: () => void;
   onSave: (input: ExpenseInput) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
+  /** Prefill for a new expense, e.g. from a voice command. */
+  initial?: ExpenseInput;
 }
 
 export function ExpenseDialog({
@@ -77,6 +79,7 @@ export function ExpenseDialog({
   onClose,
   onSave,
   onDelete,
+  initial,
 }: Readonly<ExpenseDialogProps>) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [busy, setBusy] = useState(false);
@@ -85,19 +88,20 @@ export function ExpenseDialog({
   useEffect(() => {
     if (!open) return;
     setFailed(false);
+    const from = expense ?? initial;
     setDraft(
-      expense
+      from
         ? {
-            amount: String(expense.amount),
-            title: expense.title,
-            category: expense.category,
-            method: expense.method,
-            spentOn: expense.spentOn,
-            note: expense.note,
+            amount: from.amount ? String(from.amount) : '',
+            title: from.title,
+            category: from.category,
+            method: from.method,
+            spentOn: from.spentOn,
+            note: from.note ?? '',
           }
         : emptyDraft(),
     );
-  }, [open, expense]);
+  }, [open, expense, initial]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));

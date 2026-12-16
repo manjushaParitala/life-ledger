@@ -64,6 +64,9 @@ class EnvVars {
   @IsOptional() @IsString() MAIL_FROM?: string;
   @IsOptional() @IsString() REMINDER_EMAIL_TO?: string;
   @IsOptional() @IsString() WEB_URL?: string;
+
+  @IsOptional() @IsString() ANTHROPIC_API_KEY?: string;
+  @IsOptional() @IsString() VOICE_MODEL?: string;
 }
 
 /** Fail fast at boot with every bad var listed, instead of a vague DB error later. */

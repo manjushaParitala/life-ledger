@@ -47,12 +47,15 @@ export interface TaskDialogProps {
   open: boolean;
   onClose: () => void;
   onSave: (input: TaskInput) => Promise<unknown>;
+  /** Prefill for a new task, e.g. from a voice command. */
+  initial?: TaskInput;
 }
 
 export function TaskDialog({
   open,
   onClose,
   onSave,
+  initial,
 }: Readonly<TaskDialogProps>) {
   const [draft, setDraft] = useState<TaskInput>(emptyDraft);
   const [busy, setBusy] = useState(false);
@@ -60,9 +63,9 @@ export function TaskDialog({
 
   useEffect(() => {
     if (!open) return;
-    setDraft(emptyDraft());
+    setDraft(initial ? { ...emptyDraft(), ...initial } : emptyDraft());
     setFailed(false);
-  }, [open]);
+  }, [open, initial]);
 
   const set = <K extends keyof TaskInput>(key: K, value: TaskInput[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));

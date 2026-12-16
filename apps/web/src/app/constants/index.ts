@@ -19,8 +19,43 @@ export const NAV_TEXT = {
   soon: 'Soon',
 };
 
+export const VOICE_TEXT = {
+  fabAria: 'Add with your voice',
+  fabHint: 'Add with your voice (drag to move)',
+  title: 'Tell Ledgie',
+  hintListening: 'Listening... say it the way you would tell a friend.',
+  hintIdle: 'Tap the mic and speak, or type it below.',
+  unsupported:
+    "This browser can't listen (try Chrome, Edge or Safari). You can type instead.",
+  placeholder:
+    'e.g. Add a note titled Trip ideas, description is Goa in March, remind me on 20th Dec 6PM',
+  examples: [
+    'Add a task to call the plumber tomorrow, high priority',
+    'Spent 450 on groceries yesterday by UPI',
+    'Note: Wi-Fi password is on the router, remind me Friday 9AM',
+  ],
+  startAria: 'Start listening',
+  stopAria: 'Stop listening',
+  create: 'Create',
+  thinking: 'Understanding...',
+  failed: "Couldn't understand that. Try again or rephrase.",
+  micDenied: 'Microphone access was blocked. Allow it in the browser to speak.',
+  mic: {
+    network:
+      "Couldn't reach the speech service. This browser or network blocks it (Brave does); try Chrome or Edge, or type instead.",
+    'audio-capture':
+      'No microphone found. Check one is connected and selected.',
+    'no-speech': "Didn't hear anything. Tap the mic and try again.",
+    'language-not-supported':
+      "This browser can't transcribe this language. You can type instead.",
+  } as Record<string, string>,
+  micOther: (code: string) =>
+    `The mic stopped (${code}). You can type instead.`,
+};
+
 export const A11Y_TEXT = {
   openMenu: 'Open menu',
+  home: 'Go to home and refresh',
   notifications: 'Notifications',
 };
 

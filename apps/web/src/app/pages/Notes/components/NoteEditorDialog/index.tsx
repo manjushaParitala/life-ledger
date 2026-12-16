@@ -51,6 +51,8 @@ export interface NoteEditorDialogProps {
   onClose: () => void;
   /** Resolves when the API has saved; rejects to keep the dialog open. */
   onSave: (input: Draft) => Promise<unknown>;
+  /** Prefill for a new note, e.g. from a voice command. */
+  initial?: Partial<Draft>;
 }
 
 export function NoteEditorDialog({
@@ -58,6 +60,7 @@ export function NoteEditorDialog({
   note,
   onClose,
   onSave,
+  initial,
 }: Readonly<NoteEditorDialogProps>) {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -75,9 +78,9 @@ export function NoteEditorDialog({
             pinned: note.pinned,
             reminderAt: note.reminderAt,
           }
-        : EMPTY,
+        : { ...EMPTY, ...initial },
     );
-  }, [open, note]);
+  }, [open, note, initial]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));

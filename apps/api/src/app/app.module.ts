@@ -8,6 +8,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { BudgetsModule } from './budgets/budgets.module';
 import { TasksModule } from './tasks/tasks.module';
 import { RemindersModule } from './reminders/reminders.module';
+import { VoiceModule } from './voice/voice.module';
 import { ENV_FILES, validateEnv } from './config/env';
 
 @Module({
@@ -38,6 +39,7 @@ import { ENV_FILES, validateEnv } from './config/env';
     TasksModule,
     ScheduleModule.forRoot(),
     RemindersModule,
+    VoiceModule,
   ],
 })
 export class AppModule {}
