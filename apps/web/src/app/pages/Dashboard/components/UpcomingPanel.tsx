@@ -12,7 +12,7 @@ import {
   type DueStatus,
 } from '@life-ledger/shared-utils';
 import { DASHBOARD_PAGE_TEXT } from '../../../constants';
-import { MoreButton, staggered } from '../styles';
+import { MoreButton, PANEL_ROWS as MAX_ROWS, staggered } from '../styles';
 import { Panel } from './Panel';
 
 /** One timeline entry; tasks may have no date. */
@@ -32,7 +32,6 @@ const STATUS_TONE: Record<DueStatus | 'none', PastelColor> = {
   none: 'mint',
 };
 /** Rows shown before "+N more". */
-const MAX_ROWS = 6;
 
 const Timeline = styled('ol')(({ theme }) => ({
   listStyle: 'none',

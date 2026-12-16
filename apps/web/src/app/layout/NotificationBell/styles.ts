@@ -13,6 +13,18 @@ export const BellButton = styled(IconButton, {
   shouldForwardProp: (p) => p !== 'ringing',
 })<{ ringing: boolean }>(({ theme, ringing }) => ({
   backgroundColor: theme.palette.background.paper,
+  // A small, crisp count: ringed in white so it lifts off the bell.
+  '& .MuiBadge-badge': {
+    height: 18,
+    minWidth: 18,
+    padding: '0 5px',
+    fontSize: 11,
+    fontWeight: 800,
+    color: theme.palette.common.white,
+    backgroundColor: theme.palette.primary.main,
+    boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
+    transform: 'scale(1) translate(30%, -30%)',
+  },
   '& > .MuiBadge-root > svg': {
     transformOrigin: 'top center',
     // Only rings while there is something you haven't seen.

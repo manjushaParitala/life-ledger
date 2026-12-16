@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Checkbox } from '@mui/material';
 import { alpha, styled } from '@mui/material/styles';
 import TodayRounded from '@mui/icons-material/TodayRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import { useNavigate } from 'react-router-dom';
 import { parseISO } from 'date-fns';
 import { EmptyState, reducedMotion, type PastelColor } from '@life-ledger/ui';
 import { getDueInfo, getDueLabel } from '@life-ledger/shared-utils';
@@ -10,7 +12,7 @@ import { DASHBOARD_PAGE_TEXT } from '../../../constants';
 import { ROUTES } from '../../../constants/navigation';
 import { useTasks } from '../../../hooks/useTasks';
 import { PRIORITY_COLOR } from '../../Tasks/priority';
-import { CountBadge, Muted, staggered } from '../styles';
+import { MoreButton, Muted, PANEL_ROWS, staggered } from '../styles';
 import { Panel } from './Panel';
 
 /** A ticked task stays (struck through) this long before it leaves. */
@@ -18,19 +20,22 @@ const HOLD_MS = 900;
 /** With nothing due, show this many upcoming tasks instead. */
 const NEXT_UP = 3;
 
-const List = styled('ul')({
+const List = styled('ul')(({ theme }) => ({
   listStyle: 'none',
   margin: 0,
   padding: 0,
   display: 'grid',
-  gap: 6,
-});
+  // minmax(0, ...) so a long title can't widen the row past the card.
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gap: theme.spacing(1.5),
+}));
 const Row = styled('li', {
   shouldForwardProp: (p) => p !== 'ticked',
 })<{ ticked: boolean }>(({ theme, ticked }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1),
+  minWidth: 0,
   padding: theme.spacing(0.5, 1.25, 0.5, 0.5),
   borderRadius: 12,
   backgroundColor: ticked
@@ -83,6 +88,7 @@ const Dot = styled('span', {
 export function TodayPanel({ index }: Readonly<{ index: number }>) {
   const { tasks, isLoading, toggleDone } = useTasks();
   const T = DASHBOARD_PAGE_TEXT.today;
+  const navigate = useNavigate();
   /** Ticked here and still on show until their hold ends. */
   const [held, setHeld] = useState<Set<string>>(new Set());
   const timers = useRef(new Map<string, number>());
@@ -125,22 +131,19 @@ export function TodayPanel({ index }: Readonly<{ index: number }>) {
     .sort((a, b) => daysOf(a) - daysOf(b));
   const dueNow = visible.filter((t) => daysOf(t) <= 0);
   const showingNext = dueNow.length === 0;
-  const rows = showingNext
+  const all = showingNext
     ? visible.filter((t) => t.dueOn).slice(0, NEXT_UP)
     : dueNow;
+  const rows = all.slice(0, PANEL_ROWS);
+  /** Open tasks you can't see here; they're on the Tasks page. */
+  const moreOnTasks = tasks.filter((t) => !t.done).length - rows.length;
 
   return (
     <Panel
       title={T.title}
       icon={<TodayRounded />}
       tint="peachSoft"
-      to={ROUTES.tasks}
       index={index}
-      aside={
-        !showingNext && (
-          <CountBadge key={dueNow.length}>{dueNow.length}</CountBadge>
-        )
-      }
     >
       {showingNext && !isLoading && (
         <Muted>{rows.length ? T.clearNext : T.clearAll}</Muted>
@@ -171,6 +174,17 @@ export function TodayPanel({ index }: Readonly<{ index: number }>) {
             );
           })}
         </List>
+      )}
+      {/* The full list lives on Tasks; this is the way there. */}
+      {(all.length > 0 || moreOnTasks > 0) && (
+        <MoreButton
+          onClick={() => navigate(ROUTES.tasks)}
+          endIcon={<ChevronRightRounded />}
+        >
+          {moreOnTasks > 0
+            ? DASHBOARD_PAGE_TEXT.more(moreOnTasks)
+            : DASHBOARD_PAGE_TEXT.viewAll}
+        </MoreButton>
       )}
     </Panel>
   );

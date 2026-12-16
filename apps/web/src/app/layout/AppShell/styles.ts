@@ -5,8 +5,8 @@ import {
   IconButton,
   ListItemButton,
   ListItemIcon,
-  Typography,
 } from '@mui/material';
+import { Link } from 'react-router-dom';
 import { alpha, styled } from '@mui/material/styles';
 import { radius, type PastelColor } from '@life-ledger/ui';
 
@@ -45,11 +45,37 @@ export const NavFooter = styled(List)(({ theme }) => ({
   borderTop: `1px solid ${theme.palette.divider}`,
 }));
 
-export const Brand = styled(Typography)(({ theme }) => ({
+export const Brand = styled(Link)(({ theme }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: theme.spacing(1.25),
   padding: theme.spacing(1, 1.5),
+  borderRadius: radius(theme, 0.75),
+  color: theme.palette.text.primary,
+  textDecoration: 'none',
   fontSize: 20,
   fontWeight: 800,
+  transition: 'background-color .2s',
   '& span': { color: theme.palette.primary.main },
+  '& svg': { flexShrink: 0, transition: 'transform .3s' },
+  '&:hover': { backgroundColor: theme.palette.primary.light },
+  '&:hover svg': { transform: 'rotate(-8deg) scale(1.06)' },
+  '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}` },
+}));
+
+/** Just the logo, left of the menu button, only where the side nav is hidden. */
+export const TopBarLogo = styled(Link)(({ theme }) => ({
+  display: 'flex',
+  marginRight: theme.spacing(0.5),
+  padding: theme.spacing(0.5),
+  borderRadius: 12,
+  transition: 'transform .3s',
+  '&:hover': { transform: 'rotate(-8deg) scale(1.06)' },
+  '&:focus-visible': {
+    outline: `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: 2,
+  },
+  [theme.breakpoints.up('md')]: { display: 'none' },
 }));
 
 export const NavButton = styled(ListItemButton)(({ theme }) => ({
@@ -83,6 +109,10 @@ export const TopBar = styled(AppBar)(({ theme }) => ({
   backdropFilter: 'blur(8px)',
   boxShadow: 'none',
   color: theme.palette.text.primary,
+  // On mobile the bar carries the brand, so give it a quiet edge.
+  [theme.breakpoints.down('md')]: {
+    borderBottom: `1px solid ${theme.palette.divider}`,
+  },
 }));
 
 export const MenuButton = styled(IconButton)(({ theme }) => ({

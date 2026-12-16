@@ -100,7 +100,7 @@ export function NotificationBell() {
         aria-expanded={!!anchor}
         onClick={(e) => setAnchor(e.currentTarget)}
       >
-        <Badge badgeContent={unseen.length} color="error">
+        <Badge badgeContent={unseen.length} max={9} color="error">
           <NotificationsRounded />
         </Badge>
       </BellButton>

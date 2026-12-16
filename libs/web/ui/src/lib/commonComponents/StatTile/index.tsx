@@ -1,8 +1,23 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import { Children, type KeyboardEvent, type ReactNode } from 'react';
 import type { PastelColor } from '../../styles/Theme/colors';
-import { IconBubble, Label, Tile, Value } from './styles';
+import {
+  IconBubble,
+  Label,
+  StatGridFrame,
+  StatGridRoot,
+  Tile,
+  Value,
+} from './styles';
 
-export { StatGrid } from './styles';
+/** Lays out StatTiles in even rows (see StatGridRoot). */
+export function StatGrid({ children }: Readonly<{ children: ReactNode }>) {
+  const count = Children.toArray(children).length;
+  return (
+    <StatGridFrame>
+      <StatGridRoot count={Math.max(count, 1)}>{children}</StatGridRoot>
+    </StatGridFrame>
+  );
+}
 
 export interface StatTileProps {
   label: string;

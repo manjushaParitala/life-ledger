@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { List, ListItemText, Toolbar } from '@mui/material';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import { NotificationBell } from '../NotificationBell';
+import { VoiceAssistant } from '../VoiceAssistant';
+import { Logo } from './Logo';
 import {
   A11Y_TEXT,
   APP_NAME_PREFIX,
@@ -30,6 +33,7 @@ import {
   SoonBadge,
   Spacer,
   TopBar,
+  TopBarLogo,
 } from './styles';
 
 export interface AppShellProps {
@@ -39,6 +43,24 @@ export interface AppShellProps {
 export function AppShell({ children }: Readonly<AppShellProps>) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = () => setMobileOpen(false);
+  const queryClient = useQueryClient();
+
+  // The logo always lands you on a fresh home page: refetch everything.
+  const goHome = () => {
+    closeMobile();
+    queryClient.invalidateQueries();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const brand = (
+    <>
+      <Logo />
+      <div>
+        {APP_NAME_PREFIX}
+        <span>{APP_NAME_SUFFIX}</span>
+      </div>
+    </>
+  );
 
   const navLink = ({ label, path, Icon, tint, soon }: NavItem) => (
     <NavButton
@@ -60,9 +82,8 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
 
   const nav = (
     <NavContainer>
-      <Brand>
-        {APP_NAME_PREFIX}
-        <span>{APP_NAME_SUFFIX}</span>
+      <Brand to={ROUTES.home} onClick={goHome} aria-label={A11Y_TEXT.home}>
+        {brand}
       </Brand>
       <List>{NAV_ITEMS.filter((i) => !i.soon).map(navLink)}</List>
       <NavSectionLabel>{NAV_TEXT.inTheWorks}</NavSectionLabel>
@@ -81,6 +102,13 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
       <Main>
         <TopBar position="sticky">
           <Toolbar>
+            <TopBarLogo
+              to={ROUTES.home}
+              onClick={goHome}
+              aria-label={A11Y_TEXT.home}
+            >
+              <Logo size={34} />
+            </TopBarLogo>
             <MenuButton
               onClick={() => setMobileOpen(true)}
               aria-label={A11Y_TEXT.openMenu}
@@ -93,6 +121,7 @@ export function AppShell({ children }: Readonly<AppShellProps>) {
         </TopBar>
         <Content>{children}</Content>
       </Main>
+      <VoiceAssistant />
     </Root>
   );
 }

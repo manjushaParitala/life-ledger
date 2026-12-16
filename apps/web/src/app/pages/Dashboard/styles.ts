@@ -47,9 +47,13 @@ export const Board = styled('div')(({ theme }) => ({
   display: 'grid',
   gap: theme.spacing(2.5),
   gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-  alignItems: 'start',
+  // Side-by-side panels share a height, so each row of cards lines up.
+  alignItems: 'stretch',
   [theme.breakpoints.down('md')]: { gridTemplateColumns: 'minmax(0, 1fr)' },
 }));
+
+/** Rows a list panel shows before "+N more". */
+export const PANEL_ROWS = 5;
 
 export const PanelRoot = styled('section', {
   shouldForwardProp: (p) => p !== 'delayMs',
@@ -57,6 +61,8 @@ export const PanelRoot = styled('section', {
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(2),
+  // Let long rows shrink and ellipsis instead of pushing past the card.
+  minWidth: 0,
   padding: theme.spacing(2.5),
   borderRadius: theme.shape.borderRadius,
   backgroundColor: theme.palette.background.paper,
@@ -118,6 +124,8 @@ export const staggered = (index: number) => ({
 /** "+N more" / "Show less" toggle under a panel list. */
 export const MoreButton = styled(Button)(({ theme }) => ({
   alignSelf: 'center',
+  // Sits at the card's foot even when its neighbour makes it taller.
+  marginTop: 'auto',
   borderRadius: 999,
   padding: theme.spacing(0.5, 2),
   fontWeight: 700,
